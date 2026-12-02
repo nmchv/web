@@ -1,14 +1,19 @@
 /*!
- * Переключатель светлой/тёмной темы для экосистемы nmchv.ru
+ * Переключатель тем для экосистемы nmchv.ru
  * (nmchv.ru · wiki.nmchv.ru · geotrainer.nmchv.ru).
  *
- * Один и тот же файл лежит во всех трёх проектах. Подключается в <head>
+ * Темы: 'dark' (по умолчанию), 'light' и 'korean' (только на главном сайте nmchv.ru).
+ * Кнопка переключает по кругу: тёмная → светлая → корейская → тёмная.
+ * Старые копии файла на wiki. и geotrainer. значение 'korean' не знают и игнорируют —
+ * там остаётся своя светлая/тёмная тема, так что ничего не ломается.
+ *
+ * Файл лежит во всех трёх проектах. Подключается в <head>
  * синхронным <script src="…/theme.js"></script> — так тема выставляется
  * до первой отрисовки и страница не «мигает».
  *
  * Выбор посетителя хранится в cookie на домене .nmchv.ru (общий для всех
- * поддоменов) и дублируется в localStorage. Пока выбора нет — тема
- * берётся из настроек системы (prefers-color-scheme).
+ * поддоменов) и дублируется в localStorage. Пока выбора нет — открывается
+ * тёмная тема (настройки системы не учитываются).
  *
  * Кнопка — любой элемент с атрибутом data-theme-toggle. Обработчик
  * делегированный, поэтому работает и для кнопок, которые рисует JavaScript.
@@ -17,18 +22,23 @@
   'use strict';
 
   var KEY = 'nmchv-theme';
-  var DEFAULT = 'system';                // 'system' | 'dark' | 'light'
-  var COLORS = { dark: '#08090b', light: '#f5f7fa' }; // для <meta name="theme-color">
-  var LABELS = {
-    ru: ['Включить светлую тему', 'Включить тёмную тему'],
-    en: ['Switch to light theme', 'Switch to dark theme']
+  var DEFAULT = 'dark';                  // 'system' | 'dark' | 'light' | 'korean'
+  var ORDER = ['dark', 'light', 'korean']; // порядок переключения кнопкой
+  var COLORS = { dark: '#08090b', light: '#f5f7fa', korean: '#f6f0df' }; // для <meta name="theme-color">
+  var ICONS = { korean: '/favicon-korean.svg' };  // значок вкладки; для остальных тем — /favicon.svg
+  var LABELS = {                                  // подпись кнопки = на какую тему она переключит
+    ru: { light: 'Включить светлую тему', dark: 'Включить тёмную тему', korean: 'Включить корейскую тему' },
+    en: { light: 'Switch to light theme', dark: 'Switch to dark theme', korean: 'Switch to Korean theme' }
   };
+
+  function valid(v) { return ORDER.indexOf(v) !== -1; }
+  function nextOf(theme) { return ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length]; }
 
   var root = document.documentElement;
   var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
 
   function readCookie() {
-    var m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=(light|dark)'));
+    var m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=(light|dark|korean)'));
     return m ? m[1] : null;
   }
 
@@ -37,7 +47,7 @@
     if (!v) {
       try { v = localStorage.getItem(KEY); } catch (e) { v = null; }
     }
-    return v === 'light' || v === 'dark' ? v : null;
+    return valid(v) ? v : null;
   }
 
   function save(v) {
@@ -55,16 +65,15 @@
   }
 
   function resolve() {
-    return stored() || (DEFAULT === 'light' || DEFAULT === 'dark' ? DEFAULT : systemTheme());
+    return stored() || (valid(DEFAULT) ? DEFAULT : systemTheme());
   }
 
   function labelFor(btn, theme) {
-    var toLight = theme === 'dark';
-    var custom = toLight ? btn.getAttribute('data-label-light') : btn.getAttribute('data-label-dark');
+    var next = nextOf(theme);
+    var custom = btn.getAttribute('data-label-' + next);
     if (custom) return custom;
     var lang = (root.getAttribute('lang') || 'ru').slice(0, 2).toLowerCase();
-    var pair = LABELS[lang] || LABELS.en;
-    return toLight ? pair[0] : pair[1];
+    return (LABELS[lang] || LABELS.en)[next];
   }
 
   function syncButtons(theme) {
@@ -80,6 +89,8 @@
     root.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', COLORS[theme]);
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.setAttribute('href', ICONS[theme] || '/favicon.svg');
     syncButtons(theme);
     try {
       window.dispatchEvent(new CustomEvent('nmchv:themechange', { detail: { theme: theme } }));
@@ -88,7 +99,7 @@
 
   var animTimer;
   function set(theme, animate) {
-    if (theme !== 'light' && theme !== 'dark') return;
+    if (!valid(theme)) return;
     if (animate) {
       root.classList.add('theme-anim');
       clearTimeout(animTimer);
@@ -99,7 +110,7 @@
   }
 
   function toggle() {
-    set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
+    set(nextOf(root.getAttribute('data-theme')), true);
   }
 
   // 1. Тема выставляется сразу, до отрисовки страницы.
@@ -115,14 +126,14 @@
 
   // 3. Пока посетитель сам ничего не выбрал — следуем за системной темой.
   if (query) {
-    var onSystem = function () { if (!stored() && DEFAULT === 'system') apply(systemTheme()); };
+    var onSystem = function () { if (!stored() && !valid(DEFAULT)) apply(systemTheme()); };
     if (query.addEventListener) query.addEventListener('change', onSystem);
     else if (query.addListener) query.addListener(onSystem);
   }
 
   // 4. Синхронизация между вкладками и при возврате на вкладку (cookie общая для поддоменов).
   window.addEventListener('storage', function (e) {
-    if (e.key === KEY && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue);
+    if (e.key === KEY && valid(e.newValue)) apply(e.newValue);
   });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;

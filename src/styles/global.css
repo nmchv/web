@@ -1,76 +1,35 @@
 @import '@fontsource-variable/manrope';
-@import '@fontsource-variable/noto-serif';
 
-/* ==========================================================================
-   Стиль «Минхва» (민화) — корейская народная живопись, весна.
-   Бумага ханджи, плоские яркие цвета, цветущая ветка, солнечный диск, облака,
-   пять цветов обансэк в «сэктонг»-полосе. Тёмная тема — лунная весенняя ночь.
-   Все цвета — переменные ниже; светлая тема включается атрибутом
-   data-theme="light" на <html> (его ставит /theme.js).
-   ========================================================================== */
 :root {
-  /* основа: ночная весна, тушь и бумага */
-  --color-background: #12161b;
-  --color-surface: #1a2025;
-  --color-surface-elevated: #232a30;
-  --color-text-primary: #f3ecdb;
-  --color-text-secondary: #b9b09b;
-  --color-accent: #f08aa8;                    /* азалия (진달래) */
-  --color-accent-hover: #ffb8cb;
-  --color-border: #343c43;
+  --color-background: #08090b;
+  --color-surface: #111318;
+  --color-surface-elevated: #191d24;
+  --color-text-primary: #f2f4f7;
+  --color-text-secondary: #969eab;
+  --color-accent: #5b8def;
+  --color-accent-hover: #a5c4ff;
+  --color-border: #292e38;
 
   /* вспомогательные цвета, которые меняются вместе с темой */
-  --accent-rgb: 240 138 168;
-  --gold-rgb: 240 205 106;                    /* форзиция (개나리) */
-  --on-accent: #1a0f14;                       /* текст на акцентной кнопке */
-  --header-bg: rgb(18 22 27 / 0.84);
-  --accent-surface: #2c2027;                  /* «центральные» узлы схем */
-  --placeholder-a: #1e262b;
-  --placeholder-b: #151b1f;
-  --on-point: #12161b;                        /* текст на выбранной точке матрицы */
-  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.4);
-  --shadow-card: 0 18px 48px rgb(0 0 0 / 0.3);
-  --shadow-photo: 0 24px 72px rgb(0 0 0 / 0.34);
-  --shadow-art: 0 22px 40px rgb(0 0 0 / 0.38);
+  --on-accent: #06080c;                       /* текст на акцентной кнопке */
+  --header-bg: rgb(8 9 11 / 0.82);
+  --accent-surface: #111a2a;                  /* «центральные» узлы схем */
+  --placeholder-a: #121722;
+  --placeholder-b: #0d1016;
+  --on-point: #08090b;                        /* текст на выбранной точке матрицы */
+  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.35);
+  --shadow-card: 0 18px 48px rgb(0 0 0 / 0.24);
+  --shadow-photo: 0 24px 72px rgb(0 0 0 / 0.28);
   color-scheme: dark;
 
-  /* декор: живопись, лепестки, солнце */
-  --sun-rgb: 233 223 192;                     /* луна */
-  --sun-alpha: 0.13;
-  --petal-a: #f08aa8;
-  --petal-b: #f7d9e0;
-  --m-paper: #1b2227;
-  --m-ink: #a89a82;
-  --m-blossom: #f7d9e0;
-  --m-blush: #f08aa8;
-  --m-gold: #f0cd6a;
-  --m-sun: #e9dfc0;
-  --m-sun-opacity: 0.92;
-  --m-hill-1: #1f2d29;
-  --m-hill-2: #26382f;
-  --m-hill-3: #2f4a38;
-  --m-cloud: #2b343a;
-  --m-seal: #d4443d;
-  --m-seal-mark: #f3ecdb;
-
-  /* бумага ханджи: мелкое зерно */
-  --paper-opacity: 0.2;
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-
-  /* пятилепестковый цветок (маска для маркеров и разделителей) */
-  --flower-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/svg%3E");
-
-  /* сэктонг: пять цветов обансэк и весенняя зелень */
-  --saek-red: #d94b4b;
-  --saek-yellow: #e8b93c;
-  --saek-green: #6fa05a;
-  --saek-blue: #3f6fa6;
-  --saek-pink: #ec8fab;
+  /* RGB-тройки для свечений и теней (одинаковы в тёмной и светлой темах; корейская тема переопределяет) */
+  --accent-rgb: 91 141 239;
+  --sheen-rgb: 165 196 255;
+  --glow-rgb: 59 104 190;
 
   --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Noto Serif Variable', 'Noto Serif', 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
 
-  --radius: 4px;
+  --radius: 6px;
   --gutter: clamp(20px, 5vw, 56px);
   --max: 1200px;
   --header-h: 60px;
@@ -83,51 +42,28 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* ---------- Светлая тема: дневная весна на бумаге ханджи ---------- */
+/* ---------- Светлая тема ----------
+   Включается атрибутом data-theme="light" на <html> (его ставит /theme.js). */
 :root[data-theme='light'] {
-  --color-background: #f7f1e1;
-  --color-surface: #fcf8ec;
-  --color-surface-elevated: #efe6cf;
-  --color-text-primary: #2a2420;
-  --color-text-secondary: #62594a;
-  --color-accent: #b5335c;
-  --color-accent-hover: #8f2147;
-  --color-border: #d9cdb0;
+  --color-background: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #edf1f7;
+  --color-text-primary: #12161d;
+  --color-text-secondary: #566070;
+  --color-accent: #2c5fd0;
+  --color-accent-hover: #1b43a6;
+  --color-border: #d3d9e3;
 
-  --accent-rgb: 181 51 92;
-  --gold-rgb: 217 162 27;
-  --on-accent: #fffaf0;
-  --header-bg: rgb(247 241 225 / 0.86);
-  --accent-surface: #f6dfe3;
-  --placeholder-a: #f1e7cf;
-  --placeholder-b: #faf5e8;
+  --on-accent: #ffffff;
+  --header-bg: rgb(245 247 250 / 0.85);
+  --accent-surface: #e6edfb;
+  --placeholder-a: #e9eff9;
+  --placeholder-b: #f7f9fc;
   --on-point: #ffffff;
-  --shadow-menu: 0 12px 32px rgb(74 52 28 / 0.16);
-  --shadow-card: 0 18px 48px rgb(74 52 28 / 0.14);
-  --shadow-photo: 0 24px 72px rgb(74 52 28 / 0.18);
-  --shadow-art: 0 22px 40px rgb(74 52 28 / 0.2);
+  --shadow-menu: 0 12px 32px rgb(20 33 61 / 0.14);
+  --shadow-card: 0 18px 48px rgb(20 33 61 / 0.12);
+  --shadow-photo: 0 24px 72px rgb(20 33 61 / 0.16);
   color-scheme: light;
-
-  --sun-rgb: 232 185 60;                      /* солнце */
-  --sun-alpha: 0.24;
-  --petal-a: #f2a3bb;
-  --petal-b: #fbd6e0;
-  --m-paper: #fbf3dc;
-  --m-ink: #3a2f26;
-  --m-blossom: #f9cdd8;
-  --m-blush: #e0698f;
-  --m-gold: #d9a21b;
-  --m-sun: #f2cf6b;
-  --m-sun-opacity: 1;
-  --m-hill-1: #d4e4b8;
-  --m-hill-2: #adcd94;
-  --m-hill-3: #86b072;
-  --m-cloud: #fffaf0;
-  --m-seal: #c8352f;
-  --m-seal-mark: #fbf3dc;
-
-  --paper-opacity: 0.28;
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -245,7 +181,7 @@ a { color: inherit; text-decoration: none; }
   padding: 0 10px;
   font-size: var(--fs-small);
   background: var(--color-accent);
-  color: var(--on-accent);
+  color: #06080c;
   font-weight: 600;
   border-radius: var(--radius);
   transition: background-color 0.25s var(--ease), transform 0.2s var(--ease);
@@ -278,9 +214,12 @@ a { color: inherit; text-decoration: none; }
 }
 .theme-toggle:hover { color: var(--color-text-primary); border-color: var(--color-accent); background: var(--color-surface-elevated); }
 .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .icon-moon { display: none; }
+/* значок показывает, на какую тему кнопка переключит: тёмная → светлая (солнце), светлая → корейская (цветок), корейская → тёмная (луна) */
+.theme-toggle .icon-moon, .theme-toggle .icon-flower { display: none; }
 :root[data-theme='light'] .theme-toggle .icon-sun { display: none; }
-:root[data-theme='light'] .theme-toggle .icon-moon { display: block; }
+:root[data-theme='light'] .theme-toggle .icon-flower { display: block; }
+:root[data-theme='korean'] .theme-toggle .icon-sun { display: none; }
+:root[data-theme='korean'] .theme-toggle .icon-moon { display: block; }
 
 /* короткая плавная смена цветов при нажатии на кнопку */
 html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
@@ -321,12 +260,11 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   position: absolute;
   z-index: 0;
   top: 50%;
-  right: -10%;
-  width: clamp(380px, 58vw, 760px);
+  right: -14%;
+  width: clamp(420px, 68vw, 860px);
   aspect-ratio: 1;
   border-radius: 50%;
-  /* плоский диск (일월) и тонкое кольцо вокруг — как на ширме */
-  background: radial-gradient(circle, rgb(var(--sun-rgb) / var(--sun-alpha)) 0 55%, transparent 55.4% 61%, rgb(var(--sun-rgb) / calc(var(--sun-alpha) * 0.7)) 61% 61.6%, transparent 62%);
+  background: radial-gradient(circle, rgb(var(--glow-rgb) / 0.15), rgb(var(--glow-rgb) / 0.045) 38%, transparent 70%);
   pointer-events: none;
   transform: translateY(-50%);
 }
@@ -384,27 +322,21 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .btn:hover { background: var(--color-accent-hover); transform: translateY(-2px); box-shadow: 0 10px 28px rgb(var(--accent-rgb) / 0.2); }
 .btn:hover svg { transform: translateY(3px); }
 
-.hero-art { position: relative; justify-self: end; width: 100%; max-width: 440px; }
-.hero-art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(var(--shadow-art)); }
+.hero-art { position: relative; justify-self: end; width: 100%; max-width: 440px; color: var(--color-border); }
+.hero-art svg { width: 100%; height: auto; overflow: visible; }
 .js .hero-art svg { animation: art-float 8s ease-in-out 1.8s infinite; }
-.hero-art .m-paper { fill: var(--m-paper); }
-.hero-art .m-sun { fill: var(--m-sun); opacity: var(--m-sun-opacity); }
-.hero-art .m-hill-1 { fill: var(--m-hill-1); }
-.hero-art .m-hill-2 { fill: var(--m-hill-2); }
-.hero-art .m-hill-3 { fill: var(--m-hill-3); }
-.hero-art .m-line { fill: none; stroke: var(--m-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hero-art .m-cloud { fill: var(--m-cloud); stroke: var(--m-ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hero-art .m-branch { fill: none; stroke: var(--m-ink); stroke-linecap: round; stroke-linejoin: round; }
-.hero-art .m-petal { fill: var(--m-blossom); stroke: var(--m-ink); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hero-art .m-blush { fill: var(--m-blush); }
-.hero-art .m-gold { fill: var(--m-gold); }
-.hero-art .m-seal { fill: var(--m-seal); }
-.hero-art .m-seal-mark { fill: none; stroke: var(--m-seal-mark); stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
-.hero-art .m-frame { fill: none; stroke: var(--m-ink); vector-effect: non-scaling-stroke; }
-.hero-art text { font-family: var(--font-serif); fill: var(--color-text-secondary); font-size: 10px; letter-spacing: 0.08em; }
-.js .hero-art .bloom { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: bloom-in 0.9s var(--ease) var(--d, 1s) forwards; }
-@keyframes bloom-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
-
+.hero-art .g-line { stroke: currentColor; fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hero-art .g-accent { stroke: var(--color-accent); fill: none; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.hero-art .g-dot { fill: var(--color-accent); }
+.hero-art .g-dot-ring { fill: none; stroke: var(--color-accent-hover); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.js .hero-art .g-dot-ring { transform-box: fill-box; transform-origin: center; animation: marker-pulse 3s ease-out 1.8s infinite; }
+.hero-art .g-label-backdrop { fill: var(--color-background); }
+.hero-art text {
+  font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.12em;
+  fill: var(--color-text-secondary);
+}
+.hero-art .g-label-title { fill: var(--color-accent-hover); font-size: 12px; font-weight: 700; }
+.hero-art .g-label-subtitle { font-size: 8px; letter-spacing: 0.04em; }
 .coords { margin-top: 12px; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--color-text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 860px) {
@@ -918,7 +850,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   inset: -80% -35%;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(110deg, transparent 42%, rgb(var(--gold-rgb) / 0.10) 49%, rgb(var(--gold-rgb) / 0.22) 50%, transparent 57%);
+  background: linear-gradient(110deg, transparent 42%, rgb(var(--sheen-rgb) / 0.09) 49%, rgb(var(--sheen-rgb) / 0.2) 50%, transparent 57%);
   transform: translateX(-45%);
 }
 .card.is-link:hover .card-art::after { animation: art-sheen 1.2s var(--ease) both; }
@@ -1152,8 +1084,6 @@ transform: none;
   .photo-image { transition: none; }
   .js .draw { stroke-dashoffset: 0; }
   .js .pop { opacity: 1; }
-  .js .hero-art .bloom { animation: none !important; opacity: 1 !important; scale: 1 !important; }
-  .petals { display: none; }
   .js .hero-art .g-dot-ring,
   .js .card.is-visible .schedule-event,
   .js .card.is-visible .geo-marker,
@@ -1168,90 +1098,5 @@ transform: none;
   .signature li + li::before { content: none; }
 }
 
-/* ==========================================================================
-   Минхва: оформление
-   ========================================================================== */
-html { scrollbar-color: var(--color-border) transparent; }
-::selection { background: rgb(var(--accent-rgb) / 0.32); color: var(--color-text-primary); }
-
-/* бумага ханджи: зерно и волокна лежат под всем содержимым */
-body { position: relative; }
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--paper-grain);
-  opacity: var(--paper-opacity);
-}
-
-/* заголовки — гарнитура с засечками, как в мёнджо; текст остаётся без засечек */
-h1, h2, h3, .brand-name, .direction-title, .about-tagline { font-family: var(--font-serif); }
-.hero h1, .projects-intro h1, .about-document h1 { letter-spacing: -0.02em; }
-.section-head h2, .about-document h2, .about-document h3, .card h3, .project-details h2, .direction-title { letter-spacing: -0.01em; }
-.brand-name { font-weight: 700; letter-spacing: 0.02em; }
-
-/* разделитель разделов: тонкая линия и цветок азалии посередине */
-.section { position: relative; border-top: 0; }
-.section::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, var(--color-border) calc(50% - 20px), transparent calc(50% - 20px) calc(50% + 20px), var(--color-border) calc(50% + 20px));
-}
-.section::after {
-  content: '';
-  position: absolute; top: -9px; left: 50%;
-  width: 18px; height: 18px;
-  translate: -50% 0;
-  background: var(--color-accent);
-  -webkit-mask: var(--flower-mask) center / contain no-repeat;
-  mask: var(--flower-mask) center / contain no-repeat;
-}
-
-/* маркеры списков — цветки вместо точек */
-.about-document li::before {
-  top: 0.46em;
-  width: 11px; height: 11px;
-  border-radius: 0;
-  background: var(--color-accent);
-  -webkit-mask: var(--flower-mask) center / contain no-repeat;
-  mask: var(--flower-mask) center / contain no-repeat;
-}
-
-/* рамка-паспарту внутри иллюстраций карточек, как в оформлении свитка */
-.project-illustration { position: relative; }
-.card-art::before, .project-illustration::before {
-  content: '';
-  position: absolute; inset: 8px; z-index: 1;
-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 38%, transparent);
-  pointer-events: none;
-}
-
-/* сэктонг — «радужные» полосы пяти цветов над подвалом */
-.site-footer { position: relative; border-top: 0; }
-.site-footer::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 5px;
-  background: repeating-linear-gradient(90deg, var(--saek-red) 0 16px, var(--saek-yellow) 16px 32px, var(--saek-green) 32px 48px, var(--saek-blue) 48px 64px, var(--saek-pink) 64px 80px);
-  opacity: 0.9;
-}
-
-/* лепестки на первом экране: девять штук, медленно, без JS их нет */
-.petals { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.petals i {
-  position: absolute; top: -24px; left: var(--x);
-  width: var(--s); height: calc(var(--s) * 1.25);
-  border-radius: 100% 0 100% 0;
-  background: var(--petal-a);
-  opacity: 0;
-}
-.petals i:nth-child(even) { background: var(--petal-b); }
-.js .petals i { animation: petal-fall var(--t) linear var(--d) infinite; }
-@keyframes petal-fall {
-  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
-  8% { opacity: 0.85; }
-  50% { translate: var(--sway) 45svh; rotate: 200deg; }
-  92% { opacity: 0.7; }
-  100% { opacity: 0; translate: calc(var(--sway) * -0.6) min(780px, 100svh); rotate: 380deg; }
-}
+/* Декор корейской темы: в стандартных темах скрыт (см. korean.css) */
+.hero-art .art-korean, .brand-mark--korean, .petals { display: none; }

@@ -1,0 +1,1241 @@
+From 90b6028b3d547a0a77f50d22081a9e846b90e560 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 22:53:34 +0300
+Subject: [PATCH] =?UTF-8?q?=D0=A2=D1=80=D0=B8=20=D1=82=D0=B5=D0=BC=D1=8B:?=
+ =?UTF-8?q?=20=D0=B2=D0=B5=D1=80=D0=BD=D1=83=D1=82=D1=8C=20=D1=81=D1=82?=
+ =?UTF-8?q?=D0=B0=D0=BD=D0=B4=D0=B0=D1=80=D1=82=D0=BD=D1=8B=D0=B5=20=D1=82?=
+ =?UTF-8?q?=D1=91=D0=BC=D0=BD=D1=83=D1=8E=20=D0=B8=20=D1=81=D0=B2=D0=B5?=
+ =?UTF-8?q?=D1=82=D0=BB=D1=83=D1=8E,=20=C2=AB=D0=9C=D0=B8=D0=BD=D1=85?=
+ =?UTF-8?q?=D0=B2=D0=B0=C2=BB=20=D1=81=D1=82=D0=B0=D0=BB=D0=B0=20=D1=82?=
+ =?UTF-8?q?=D1=80=D0=B5=D1=82=D1=8C=D0=B5=D0=B9=20(=D0=BA=D0=BE=D1=80?=
+ =?UTF-8?q?=D0=B5=D0=B9=D1=81=D0=BA=D0=BE=D0=B9)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Тёмная и светлая темы восстановлены из коммита 0940c28 (проверено попиксельно:
+  тёмная идентична, в светлой отличается только значок кнопки темы).
+- Тёмная тема по умолчанию при первом визите (системная тема не учитывается).
+- Кнопка в шапке переключает по кругу: тёмная → светлая → корейская.
+- Корейская тема вынесена в src/styles/korean.css: минхва на бумаге ханджи в хохломской раме,
+  сорока, печать 봄, рушниковая вышивка крестом, разделители, фавикон под тему.
+- Подписи кнопки на всех языках сайта.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Js7c5Me3DKvUauepkeXiH
+---
+ README.md                            |   2 +-
+ public/favicon-korean.svg            |  12 ++
+ public/favicon.svg                   |  11 +-
+ public/theme.js                      |  51 +++--
+ src/components/Header.astro          |   5 +-
+ src/components/Hero.astro            |   2 +-
+ src/components/HeroArt.astro         | 181 ++++++++++++-----
+ src/components/PersonalDetails.astro |  30 ++-
+ src/components/ThemeToggle.astro     |  25 ++-
+ src/layouts/Base.astro               |   3 +-
+ src/styles/global.css                | 287 ++++++---------------------
+ src/styles/korean.css                | 267 +++++++++++++++++++++++++
+ 12 files changed, 548 insertions(+), 328 deletions(-)
+ create mode 100644 public/favicon-korean.svg
+ create mode 100644 src/styles/korean.css
+
+diff --git a/README.md b/README.md
+index 0851c53..59694f5 100644
+--- a/README.md
++++ b/README.md
+@@ -24,7 +24,7 @@ npm run preview   # просмотр собранного сайта
+ 
+ **Добавить проект:** новый объект в `projects.ts` (`url` не обязателен, без него карточка без ссылки). Свою картинку положите в `public/` и укажите в поле `image`.
+ **Фото:** положите файл в `public/` и раскомментируйте `photo` в `profile.ts`.
+-**Цвета и стиль:** оформление «Минхва» (корейская народная живопись, весна). Все цвета, шрифты и декор — CSS-переменные в начале `src/styles/global.css`; картина первого экрана — `src/components/HeroArt.astro`.
++**Темы:** три, переключаются кнопкой в шапке по кругу — тёмная (по умолчанию при первом визите), светлая и корейская. Цвета тёмной и светлой — CSS-переменные в начале `src/styles/global.css`. Корейская («Минхва» с русскими народными мотивами: хохломская рама, рушниковая вышивка) целиком лежит в `src/styles/korean.css`, картина первого экрана — в `src/components/HeroArt.astro`. Логика переключения — `public/theme.js` (список тем и тема по умолчанию в начале файла).
+ 
+ ## Публикация на GitHub Pages
+ 1. Создайте репозиторий на GitHub и загрузите проект в ветку `main`.
+diff --git a/public/favicon-korean.svg b/public/favicon-korean.svg
+new file mode 100644
+index 0000000..613622d
+--- /dev/null
++++ b/public/favicon-korean.svg
+@@ -0,0 +1,12 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
++  <rect width="64" height="64" rx="14" fill="#8F1F27"/>
++  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="#D0A03A" stroke-width="1.4"/>
++  <g transform="translate(32 33) scale(1)" fill="#FBF3DC" stroke="#A82E56" stroke-width="0.9" stroke-linejoin="round">
++    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z"/>
++    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(72)"/>
++    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(144)"/>
++    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(216)"/>
++    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(288)"/>
++  </g>
++  <circle cx="32" cy="33" r="4.2" fill="#D0A03A"/>
++</svg>
+diff --git a/public/favicon.svg b/public/favicon.svg
+index 7f12d87..84b620e 100644
+--- a/public/favicon.svg
++++ b/public/favicon.svg
+@@ -1,11 +1,4 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+-  <rect width="64" height="64" rx="14" fill="#B5335C"/>
+-  <g transform="translate(32 33) scale(1.05)" fill="#FBF3DC" stroke="#8F2147" stroke-width="0.9" stroke-linejoin="round">
+-    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z"/>
+-    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(72)"/>
+-    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(144)"/>
+-    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(216)"/>
+-    <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform="rotate(288)"/>
+-  </g>
+-  <circle cx="32" cy="33" r="4.2" fill="#F0C75A"/>
++  <rect width="64" height="64" rx="10" fill="#08090B"/>
++  <path d="M16 48 L32 14 L48 48 M22.5 36 H41.5" fill="none" stroke="#5B8DEF" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+ </svg>
+diff --git a/public/theme.js b/public/theme.js
+index e770564..9c3f586 100644
+--- a/public/theme.js
++++ b/public/theme.js
+@@ -1,14 +1,19 @@
+ /*!
+- * Переключатель светлой/тёмной темы для экосистемы nmchv.ru
++ * Переключатель тем для экосистемы nmchv.ru
+  * (nmchv.ru · wiki.nmchv.ru · geotrainer.nmchv.ru).
+  *
+- * Один и тот же файл лежит во всех трёх проектах. Подключается в <head>
++ * Темы: 'dark' (по умолчанию), 'light' и 'korean' (только на главном сайте nmchv.ru).
++ * Кнопка переключает по кругу: тёмная → светлая → корейская → тёмная.
++ * Старые копии файла на wiki. и geotrainer. значение 'korean' не знают и игнорируют —
++ * там остаётся своя светлая/тёмная тема, так что ничего не ломается.
++ *
++ * Файл лежит во всех трёх проектах. Подключается в <head>
+  * синхронным <script src="…/theme.js"></script> — так тема выставляется
+  * до первой отрисовки и страница не «мигает».
+  *
+  * Выбор посетителя хранится в cookie на домене .nmchv.ru (общий для всех
+- * поддоменов) и дублируется в localStorage. Пока выбора нет — тема
+- * берётся из настроек системы (prefers-color-scheme).
++ * поддоменов) и дублируется в localStorage. Пока выбора нет — открывается
++ * тёмная тема (настройки системы не учитываются).
+  *
+  * Кнопка — любой элемент с атрибутом data-theme-toggle. Обработчик
+  * делегированный, поэтому работает и для кнопок, которые рисует JavaScript.
+@@ -17,18 +22,23 @@
+   'use strict';
+ 
+   var KEY = 'nmchv-theme';
+-  var DEFAULT = 'system';                // 'system' | 'dark' | 'light'
+-  var COLORS = { dark: '#08090b', light: '#f5f7fa' }; // для <meta name="theme-color">
+-  var LABELS = {
+-    ru: ['Включить светлую тему', 'Включить тёмную тему'],
+-    en: ['Switch to light theme', 'Switch to dark theme']
++  var DEFAULT = 'dark';                  // 'system' | 'dark' | 'light' | 'korean'
++  var ORDER = ['dark', 'light', 'korean']; // порядок переключения кнопкой
++  var COLORS = { dark: '#08090b', light: '#f5f7fa', korean: '#f6f0df' }; // для <meta name="theme-color">
++  var ICONS = { korean: '/favicon-korean.svg' };  // значок вкладки; для остальных тем — /favicon.svg
++  var LABELS = {                                  // подпись кнопки = на какую тему она переключит
++    ru: { light: 'Включить светлую тему', dark: 'Включить тёмную тему', korean: 'Включить корейскую тему' },
++    en: { light: 'Switch to light theme', dark: 'Switch to dark theme', korean: 'Switch to Korean theme' }
+   };
+ 
++  function valid(v) { return ORDER.indexOf(v) !== -1; }
++  function nextOf(theme) { return ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length]; }
++
+   var root = document.documentElement;
+   var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+ 
+   function readCookie() {
+-    var m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=(light|dark)'));
++    var m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=(light|dark|korean)'));
+     return m ? m[1] : null;
+   }
+ 
+@@ -37,7 +47,7 @@
+     if (!v) {
+       try { v = localStorage.getItem(KEY); } catch (e) { v = null; }
+     }
+-    return v === 'light' || v === 'dark' ? v : null;
++    return valid(v) ? v : null;
+   }
+ 
+   function save(v) {
+@@ -55,16 +65,15 @@
+   }
+ 
+   function resolve() {
+-    return stored() || (DEFAULT === 'light' || DEFAULT === 'dark' ? DEFAULT : systemTheme());
++    return stored() || (valid(DEFAULT) ? DEFAULT : systemTheme());
+   }
+ 
+   function labelFor(btn, theme) {
+-    var toLight = theme === 'dark';
+-    var custom = toLight ? btn.getAttribute('data-label-light') : btn.getAttribute('data-label-dark');
++    var next = nextOf(theme);
++    var custom = btn.getAttribute('data-label-' + next);
+     if (custom) return custom;
+     var lang = (root.getAttribute('lang') || 'ru').slice(0, 2).toLowerCase();
+-    var pair = LABELS[lang] || LABELS.en;
+-    return toLight ? pair[0] : pair[1];
++    return (LABELS[lang] || LABELS.en)[next];
+   }
+ 
+   function syncButtons(theme) {
+@@ -80,6 +89,8 @@
+     root.setAttribute('data-theme', theme);
+     var meta = document.querySelector('meta[name="theme-color"]');
+     if (meta) meta.setAttribute('content', COLORS[theme]);
++    var icon = document.querySelector('link[rel="icon"]');
++    if (icon) icon.setAttribute('href', ICONS[theme] || '/favicon.svg');
+     syncButtons(theme);
+     try {
+       window.dispatchEvent(new CustomEvent('nmchv:themechange', { detail: { theme: theme } }));
+@@ -88,7 +99,7 @@
+ 
+   var animTimer;
+   function set(theme, animate) {
+-    if (theme !== 'light' && theme !== 'dark') return;
++    if (!valid(theme)) return;
+     if (animate) {
+       root.classList.add('theme-anim');
+       clearTimeout(animTimer);
+@@ -99,7 +110,7 @@
+   }
+ 
+   function toggle() {
+-    set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
++    set(nextOf(root.getAttribute('data-theme')), true);
+   }
+ 
+   // 1. Тема выставляется сразу, до отрисовки страницы.
+@@ -115,14 +126,14 @@
+ 
+   // 3. Пока посетитель сам ничего не выбрал — следуем за системной темой.
+   if (query) {
+-    var onSystem = function () { if (!stored() && DEFAULT === 'system') apply(systemTheme()); };
++    var onSystem = function () { if (!stored() && !valid(DEFAULT)) apply(systemTheme()); };
+     if (query.addEventListener) query.addEventListener('change', onSystem);
+     else if (query.addListener) query.addListener(onSystem);
+   }
+ 
+   // 4. Синхронизация между вкладками и при возврате на вкладку (cookie общая для поддоменов).
+   window.addEventListener('storage', function (e) {
+-    if (e.key === KEY && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue);
++    if (e.key === KEY && valid(e.newValue)) apply(e.newValue);
+   });
+   document.addEventListener('visibilitychange', function () {
+     if (document.visibilityState !== 'visible') return;
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+index 473c6a1..20e0832 100644
+--- a/src/components/Header.astro
++++ b/src/components/Header.astro
+@@ -35,8 +35,11 @@ const currentLanguage = languages.find((language) => language.code === ui.lang);
+   <div class="container">
+     <a class="brand" href={isAboutPage || isProjectsPage ? homePath : '#top'} aria-label={ui.homeLabel}>
+       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
++        <path d="M4 20 L12 3 L20 20 M7.2 14.5 H16.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
++      </svg>
++      <svg class="brand-mark brand-mark--korean" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+         <g transform="translate(12 12) scale(0.43)" fill="currentColor">
+-          {[0, 72, 144, 216, 288].map((a) => <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform={`rotate(${a})`} />)}
++          {[0, 72, 144, 216, 288].map((angle) => <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform={`rotate(${angle})`} />)}
+         </g>
+         <circle cx="12" cy="12" r="2" fill="var(--color-background)" />
+       </svg>
+diff --git a/src/components/Hero.astro b/src/components/Hero.astro
+index 704c553..59045ee 100644
+--- a/src/components/Hero.astro
++++ b/src/components/Hero.astro
+@@ -6,7 +6,7 @@ const { ui, profile } = Astro.props.content;
+ const parts = profile.name.split(' ');
+ const first = parts.slice(0, 2).join(' ');
+ const last = parts.slice(2).join(' ');
+-// Лепестки на первом экране: положение, размер, длительность, отрицательная задержка, снос по ветру.
++// Лепестки падают на первом экране только в корейской теме (в остальных скрыты через CSS).
+ const petals = [
+   { x: 6, s: 12, t: 17, d: -2, sway: 60 },
+   { x: 16, s: 15, t: 21, d: -9, sway: -50 },
+diff --git a/src/components/HeroArt.astro b/src/components/HeroArt.astro
+index cbaac97..c213a88 100644
+--- a/src/components/HeroArt.astro
++++ b/src/components/HeroArt.astro
+@@ -1,15 +1,15 @@
+ ---
+-// Декоративная картина в духе минхва (민화): цветущая ветка на фоне солнца, холмы и облака,
+-// внизу красная печать (낙관) с буквой из логотипа. Рисунок условный, ничего не обозначает.
+-// Подписи schoolLabel / schoolCaption необязательны: если заданы, выводятся под холмами.
+-interface Props { schoolLabel?: string; schoolCaption?: string }
+-const { schoolLabel = '', schoolCaption = '' } = Astro.props;
++// Декоративное оформление первого экрана. Здесь два рисунка, показывается один — по теме:
++//  • .art-standard — координатная сетка (тёмная и светлая темы);
++//  • .art-korean   — картина в духе минхва (민화) в хохломской раме (корейская тема).
++// Географическая точность не заявляется, рисунки условные.
++interface Props { schoolLabel: string; schoolCaption: string }
++const { schoolLabel, schoolCaption } = Astro.props;
+ 
+-// Лепесток с вырезом на конце; цветок — пять таких лепестков.
++// ---------- Корейская картина ----------
+ const petal = 'M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z';
+ const turns = [0, 72, 144, 216, 288];
+-
+-// x, y, масштаб, поворот, задержка появления (с)
++// цветы абрикоса/азалии: x, y, масштаб, поворот, задержка появления (с)
+ const blooms: [number, number, number, number, number][] = [
+   [288, 118, 0.7, 0, 1.2],
+   [294, 50, 0.62, 10, 1.35],
+@@ -19,14 +19,9 @@ const blooms: [number, number, number, number, number][] = [
+   [252, 208, 0.6, -8, 1.95],
+   [118, 234, 0.5, 30, 2.1],
+ ];
+-// бутоны на коротких веточках
+ const buds: [number, number][] = [[330, 124], [154, 210], [278, 164]];
+-// единичные лепестки, упавшие на картину
+ const fallen: [number, number, number, number][] = [
+-  [196, 88, 0.3, 40],
+-  [236, 252, 0.28, -30],
+-  [338, 206, 0.26, 12],
+-  [66, 164, 0.3, 70],
++  [196, 88, 0.3, 40], [338, 206, 0.26, 12], [66, 164, 0.3, 70], [190, 262, 0.28, -30],
+ ];
+ const branches = [
+   { d: 'M392 66C350 72 318 94 288 118C254 146 214 148 176 168C150 182 132 184 104 198', w: 3.6, delay: 0.3 },
+@@ -40,60 +35,138 @@ const branches = [
+   { d: 'M262 134C272 144 270 156 278 164', w: 1.4, delay: 1.2 },
+ ];
+ const cloud = 'M0 0C-9 0-13-9-6-14C-4-22 8-26 16-19C20-30 38-30 42-18C52-22 62-12 54-5C60-2 58 0 50 0Z';
++
++// ---------- Хохломская рама: волна-лоза, ягоды на гребнях, листья во впадинах ----------
++const waves = 10;            // периодов по стороне
++const period = 34;
++const x0 = 30;
++let vine = `M${x0} 13q${period / 4} -9 ${period / 2} 0`;
++for (let i = 0; i < waves * 2 - 1; i++) vine += `t${period / 2} 0`;
++const crestX = Array.from({ length: waves }, (_, k) => x0 + period / 4 + period * k);
++const troughX = Array.from({ length: waves }, (_, k) => x0 + (period * 3) / 4 + period * k);
++const leaf = 'M0 0C1.6-3 5-3.6 7.6-1.6C5 1.8 1.6 2.2 0 0Z';
+ ---
+ <div class="hero-art" aria-hidden="true">
+-  <svg viewBox="0 0 400 400" focusable="false">
++  <svg class="art-standard" viewBox="0 0 400 400" focusable="false">
++    <circle class="g-line draw" pathLength="1" cx="200" cy="200" r="180" />
++    <ellipse class="g-line draw" pathLength="1" cx="200" cy="200" rx="150" ry="180" />
++    <ellipse class="g-line draw" pathLength="1" cx="200" cy="200" rx="120" ry="180" />
++    <ellipse class="g-line draw" pathLength="1" cx="200" cy="200" rx="90" ry="180" />
++    <ellipse class="g-line draw" pathLength="1" cx="200" cy="200" rx="60" ry="180" />
++    <ellipse class="g-line draw" pathLength="1" cx="200" cy="200" rx="30" ry="180" />
++    <line class="g-line draw" pathLength="1" x1="200" y1="20" x2="200" y2="380" />
++    <line class="g-line draw" pathLength="1" x1="20" y1="200" x2="380" y2="200" />
++    <line class="g-line draw" pathLength="1" x1="100.5" y1="50" x2="299.5" y2="50" />
++    <line class="g-line draw" pathLength="1" x1="65.8" y1="80" x2="334.2" y2="80" />
++    <line class="g-line draw" pathLength="1" x1="44.1" y1="110" x2="355.9" y2="110" />
++    <line class="g-line draw" pathLength="1" x1="30.3" y1="140" x2="369.7" y2="140" />
++    <line class="g-line draw" pathLength="1" x1="22.5" y1="170" x2="377.5" y2="170" />
++    <line class="g-line draw" pathLength="1" x1="22.5" y1="230" x2="377.5" y2="230" />
++    <line class="g-line draw" pathLength="1" x1="30.3" y1="260" x2="369.7" y2="260" />
++    <line class="g-line draw" pathLength="1" x1="44.1" y1="290" x2="355.9" y2="290" />
++    <line class="g-line draw" pathLength="1" x1="65.8" y1="320" x2="334.2" y2="320" />
++    <line class="g-line draw" pathLength="1" x1="100.5" y1="350" x2="299.5" y2="350" />
++    <path class="g-accent draw" pathLength="1" d="M 49 280 C 82 245, 100 260, 127 230 S 169 201, 198 204" />
++    <rect class="g-label-backdrop" x="224" y="160" width="150" height="62" rx="4" />
++    <g class="pop" style="--d:1.4s">
++      <circle class="g-dot" cx="49" cy="280" r="3.5" />
++      <circle class="g-dot" cx="96" cy="250" r="3.5" />
++      <circle class="g-dot" cx="127" cy="230" r="3.5" />
++      <circle class="g-dot" cx="165" cy="205" r="3.5" />
++      <circle class="g-dot-ring" cx="198" cy="204" r="11" />
++      <circle class="g-dot" cx="198" cy="204" r="3.5" />
++      <text class="g-label-title" x="238" y="187">{schoolLabel}</text>
++      <text class="g-label-subtitle" x="238" y="207">{schoolCaption}</text>
++    </g>
++  </svg>
++
++  <svg class="art-korean" viewBox="0 0 400 400" focusable="false">
+     <defs>
+-      <clipPath id="hero-art-clip"><rect x="6" y="6" width="388" height="388" rx="4" /></clipPath>
++      <clipPath id="k-art-clip"><rect x="6" y="6" width="388" height="388" /></clipPath>
+     </defs>
+-    <rect class="m-paper" x="6" y="6" width="388" height="388" rx="4" />
+-    <g clip-path="url(#hero-art-clip)">
+-      <circle class="m-sun" cx="118" cy="122" r="58" />
+ 
+-      <path class="m-hill-1" d="M6 300C50 262 92 270 140 290S232 262 290 282S360 270 394 284V394H6Z" />
+-      <path class="m-line" d="M6 300C50 262 92 270 140 290S232 262 290 282S360 270 394 284" />
+-      <g class="m-cloud-wrap" transform="translate(40 290)">
+-        <path class="m-cloud" d={cloud} />
+-        <path class="m-line" d="M20-12c4-5 11-2 9 3c-1 3-5 3-6 0" />
++    <!-- рама: красный лак и золотая роспись -->
++    <rect class="k-lacquer" x="1" y="1" width="398" height="398" rx="6" />
++    <rect class="k-gold-line" x="3.5" y="3.5" width="393" height="393" rx="4.5" />
++    {[0, 90, 180, 270].map((rot) => (
++      <g transform={`rotate(${rot} 200 200)`}>
++        <path class="k-vine" d={vine} />
++        {crestX.map((x) => <circle class="k-berry" cx={x} cy="6.4" r="2.7" />)}
++        {troughX.map((x) => <path class="k-leaf" d={leaf} transform={`translate(${x - 3.8} 18.6) rotate(8)`} />)}
+       </g>
+-      <path class="m-hill-2" d="M6 332C60 304 120 322 182 324S292 304 344 322S384 326 394 322V394H6Z" />
+-      <path class="m-line" d="M6 332C60 304 120 322 182 324S292 304 344 322S384 326 394 322" />
+-      <g transform="translate(296 318) scale(0.8)">
+-        <path class="m-cloud" d={cloud} />
+-        <path class="m-line" d="M20-12c4-5 11-2 9 3c-1 3-5 3-6 0" />
++    ))}
++    {[[13, 13], [387, 13], [13, 387], [387, 387]].map(([x, y]) => (
++      <g transform={`translate(${x} ${y})`}>
++        {Array.from({ length: 8 }, (_, i) => <path class="k-rosette" d="M0 0C-2.6-2.4-2.6-6.2 0-8.4C2.6-6.2 2.6-2.4 0 0Z" transform={`rotate(${i * 45})`} />)}
++        <circle class="k-berry" r="2.6" />
+       </g>
+-      <path class="m-hill-3" d="M6 366C70 346 150 360 222 358S340 342 394 354V394H6Z" />
+-      <path class="m-line" d="M6 366C70 346 150 360 222 358S340 342 394 354" />
++    ))}
++    <rect class="k-gold-line" x="23" y="23" width="354" height="354" rx="1.5" />
+ 
+-      {branches.map((b) => (
+-        <path class="m-branch draw" pathLength="1" d={b.d} stroke-width={b.w} style={`animation-delay:${b.delay}s`} />
+-      ))}
++    <!-- картина на бумаге ханджи -->
++    <rect class="m-paper" x="26" y="26" width="348" height="348" />
++    <g transform="translate(26 26) scale(0.89691) translate(-6 -6)">
++      <g clip-path="url(#k-art-clip)">
++        <circle class="m-sun" cx="118" cy="122" r="58" />
+ 
+-      {buds.map(([x, y], i) => (
+-        <circle class="m-petal m-blush pop" cx={x} cy={y} r="4.2" style={`--d:${1.6 + i * 0.15}s`} />
+-      ))}
++        <path class="m-hill-1" d="M6 300C50 262 92 270 140 290S232 262 290 282S360 270 394 284V394H6Z" />
++        <path class="m-line" d="M6 300C50 262 92 270 140 290S232 262 290 282S360 270 394 284" />
++        <g transform="translate(40 290)">
++          <path class="m-cloud" d={cloud} />
++          <path class="m-line" d="M20-12c4-5 11-2 9 3c-1 3-5 3-6 0" />
++        </g>
++        <path class="m-hill-2" d="M6 332C60 304 120 322 182 324S292 304 344 322S384 326 394 322V394H6Z" />
++        <path class="m-line" d="M6 332C60 304 120 322 182 324S292 304 344 322S384 326 394 322" />
++        <g transform="translate(296 318) scale(0.8)">
++          <path class="m-cloud" d={cloud} />
++          <path class="m-line" d="M20-12c4-5 11-2 9 3c-1 3-5 3-6 0" />
++        </g>
++        <path class="m-hill-3" d="M6 366C70 346 150 360 222 358S340 342 394 354V394H6Z" />
++        <path class="m-line" d="M6 366C70 346 150 360 222 358S340 342 394 354" />
+ 
+-      {blooms.map(([x, y, s, r, d]) => (
+-        <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+-          <g class="bloom" style={`--d:${d}s`}>
+-            {turns.map((a) => <path class="m-petal" d={petal} transform={`rotate(${a})`} />)}
+-            <circle class="m-blush" r="7" opacity="0.55" />
+-            <circle class="m-gold" r="3.4" />
+-            {turns.map((a) => <circle class="m-gold" cx="0" cy="-8" r="1.3" transform={`rotate(${a + 36})`} />)}
+-          </g>
++        {branches.map((b) => (
++          <path class="m-branch draw" pathLength="1" d={b.d} stroke-width={b.w} style={`animation-delay:${b.delay}s`} />
++        ))}
++
++        <!-- сорока (까치) на ветке: вестница добрых вестей -->
++        <g transform="translate(226 149) rotate(20 1 0) scale(1.12)">
++          <path class="k-m-tail" d="M12 -16C26 -15 40 -9 53 3C40 5 26 2 10 -8Z" />
++          <path class="k-m-tail-sheen" d="M20 -13C30 -11 42 -6 51 2C40 3 28 0 18 -7Z" />
++          <ellipse class="k-m-body" cx="3" cy="-15" rx="16" ry="9.5" transform="rotate(-14 3 -15)" />
++          <ellipse class="k-m-belly" cx="-3" cy="-10" rx="8.5" ry="5.2" transform="rotate(-14 -3 -10)" />
++          <path class="k-m-wing" d="M-6 -21C5 -27 21 -23 26 -12C16 -9 3 -12 -6 -21Z" />
++          <circle class="k-m-body" cx="-14" cy="-23" r="6.6" />
++          <path class="k-m-beak" d="M-19.5 -24.5L-29 -22L-19.5 -20.4Z" />
++          <circle class="k-m-eye" cx="-15.4" cy="-24.2" r="1.5" />
++          <circle class="k-m-pupil" cx="-15.9" cy="-24.2" r="0.7" />
++          <path class="k-m-leg" d="M-2 -6L-3 0M4 -6.6L4 0" />
+         </g>
+-      ))}
+ 
+-      {fallen.map(([x, y, s, r], i) => (
+-        <path class="m-petal pop" d={petal} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} style={`--d:${2.2 + i * 0.2}s`} />
+-      ))}
++        {buds.map(([x, y], i) => (
++          <circle class="m-petal m-blush pop" cx={x} cy={y} r="4.2" style={`--d:${1.6 + i * 0.15}s`} />
++        ))}
++
++        {blooms.map(([x, y, s, r, d]) => (
++          <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
++            <g class="bloom" style={`--d:${d}s`}>
++              {turns.map((a) => <path class="m-petal" d={petal} transform={`rotate(${a})`} />)}
++              <circle class="m-blush" r="7" opacity="0.55" />
++              <circle class="m-gold" r="3.4" />
++              {turns.map((a) => <circle class="m-gold" cx="0" cy="-8" r="1.3" transform={`rotate(${a + 36})`} />)}
++            </g>
++          </g>
++        ))}
+ 
+-      {schoolLabel && <text x="26" y="384">{schoolLabel}{schoolCaption ? ` · ${schoolCaption}` : ''}</text>}
++        {fallen.map(([x, y, s, r], i) => (
++          <path class="m-petal pop" d={petal} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} style={`--d:${2.2 + i * 0.2}s`} />
++        ))}
+ 
+-      <rect class="m-seal" x="338" y="330" width="28" height="28" rx="2" />
+-      <path class="m-seal-mark" transform="translate(342 334) scale(0.83)" d="M4 20L12 3L20 20M7.2 14.5H16.8" />
++        <!-- красная печать с корейским знаком 봄 («весна»), нарисована линиями -->
++        <g transform="translate(338 328)">
++          <rect class="m-seal" width="30" height="30" rx="2" />
++          <path class="m-seal-mark" d="M9 4.5V11M21 4.5V11M9 7.6H21M9 11H21M7 17H23M15 13V17M10.5 20.5H19.5V26.5H10.5Z" />
++        </g>
++      </g>
+     </g>
+-    <rect class="m-frame" x="6" y="6" width="388" height="388" rx="4" stroke-width="1.5" />
+-    <rect class="m-frame" x="14" y="14" width="372" height="372" rx="2" stroke-width="1" opacity="0.55" />
+   </svg>
+ </div>
+diff --git a/src/components/PersonalDetails.astro b/src/components/PersonalDetails.astro
+index 3bd008f..b21acff 100644
+--- a/src/components/PersonalDetails.astro
++++ b/src/components/PersonalDetails.astro
+@@ -900,19 +900,29 @@ const roleLabels: Record<PointRole, string> = {
+     --personal-raised: var(--color-surface-elevated);
+     --personal-accent: var(--color-accent);
+     --personal-accent-light: var(--color-accent-hover);
+-    /* пять цветов обансэк: синий, зелёный, красный и жёлтый; белый и чёрный — это бумага и тушь */
+-    --pt-primary: #8fb0dc;
+-    --pt-derived: #9ccf8f;
+-    --pt-supporting: #f0877f;
+-    --pt-center: #f0cd6a;
++    --pt-primary: #a5c4ff;
++    --pt-derived: #83cfc4;
++    --pt-supporting: #c3a6ef;
++    --pt-center: #f2c879;
+   }
+-  /* в светлой теме пастельные цвета заменены на более глубокие, чтобы читались на бумаге */
++  /* в светлой теме пастельные цвета заменены на более глубокие, чтобы читались на белом */
+   :global(:root[data-theme='light']) .personal-details {
++    --pt-primary: #2c5fd0;
++    --pt-derived: #0f7a6e;
++    --pt-supporting: #7a4fc0;
++    --pt-center: #9a5f08;
++  }
++  /* корейская тема: цвета обансэк — синий, зелёный, красный и золото */
++  :global(:root[data-theme='korean']) .personal-details {
+     --pt-primary: #2f5f93;
+     --pt-derived: #3d6b3c;
+     --pt-supporting: #b8362f;
+     --pt-center: #8a5a00;
+   }
++  :global(:root[data-theme='korean']) .matrix-point--primary { background: color-mix(in srgb, #3f6fa6 24%, var(--personal-surface)); }
++  :global(:root[data-theme='korean']) .matrix-point--derived { background: color-mix(in srgb, #4f8a45 15%, var(--personal-surface)); }
++  :global(:root[data-theme='korean']) .matrix-point--supporting { background: color-mix(in srgb, #d94b4b 15%, var(--personal-surface)); }
++  :global(:root[data-theme='korean']) .matrix-point--center { background: color-mix(in srgb, #d9a21b 22%, var(--personal-surface)); }
+ 
+   .personal-details > h2 { margin-top: clamp(52px, 8vw, 88px); }
+   .personal-intro { max-width: 44em; margin-bottom: 24px; }
+@@ -1043,10 +1053,10 @@ const roleLabels: Record<PointRole, string> = {
+     transform: translate(-50%, -50%);
+     transition: background-color 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), color 180ms var(--ease), scale 180ms var(--ease);
+   }
+-  .matrix-point--primary { --point-color: var(--pt-primary); width: clamp(42px, 10vw, 58px); background: color-mix(in srgb, #3f6fa6 24%, var(--personal-surface)); font-size: 0.9rem; font-weight: 700; }
+-  .matrix-point--derived { --point-color: var(--pt-derived); width: clamp(36px, 8vw, 48px); background: color-mix(in srgb, #4f8a45 15%, var(--personal-surface)); }
+-  .matrix-point--supporting { --point-color: var(--pt-supporting); width: clamp(30px, 6.8vw, 39px); background: color-mix(in srgb, #d94b4b 15%, var(--personal-surface)); font-size: 0.68rem; }
+-  .matrix-point--center { --point-color: var(--pt-center); width: clamp(48px, 11vw, 64px); background: color-mix(in srgb, #d9a21b 22%, var(--personal-surface)); font-size: 1rem; font-weight: 700; }
++  .matrix-point--primary { --point-color: var(--pt-primary); width: clamp(42px, 10vw, 58px); background: color-mix(in srgb, #31589a 24%, var(--personal-surface)); font-size: 0.9rem; font-weight: 700; }
++  .matrix-point--derived { --point-color: var(--pt-derived); width: clamp(36px, 8vw, 48px); background: color-mix(in srgb, #16766d 15%, var(--personal-surface)); }
++  .matrix-point--supporting { --point-color: var(--pt-supporting); width: clamp(30px, 6.8vw, 39px); background: color-mix(in srgb, #694598 15%, var(--personal-surface)); font-size: 0.68rem; }
++  .matrix-point--center { --point-color: var(--pt-center); width: clamp(48px, 11vw, 64px); background: color-mix(in srgb, #8b5d13 22%, var(--personal-surface)); font-size: 1rem; font-weight: 700; }
+   .matrix-point:hover, .matrix-point:focus-visible, .matrix-point.is-selected { z-index: 2; background: var(--point-color); color: var(--on-point); box-shadow: 0 0 22px color-mix(in srgb, var(--point-color) 45%, transparent); scale: 1.1; }
+   .matrix-point:focus-visible { outline: 2px solid var(--personal-accent-light); outline-offset: 3px; }
+   .matrix-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 0 0 14px; color: var(--color-text-secondary); font-size: 0.66rem; }
+diff --git a/src/components/ThemeToggle.astro b/src/components/ThemeToggle.astro
+index 2e24837..1cdd7c1 100644
+--- a/src/components/ThemeToggle.astro
++++ b/src/components/ThemeToggle.astro
+@@ -3,16 +3,16 @@
+ interface Props { lang: string }
+ const { lang } = Astro.props;
+ 
+-const labels: Record<string, { toLight: string; toDark: string }> = {
+-  ru: { toLight: 'Включить светлую тему', toDark: 'Включить тёмную тему' },
+-  en: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
+-  fr: { toLight: 'Passer au thème clair', toDark: 'Passer au thème sombre' },
+-  es: { toLight: 'Cambiar al tema claro', toDark: 'Cambiar al tema oscuro' },
+-  ko: { toLight: '라이트 테마로 전환', toDark: '다크 테마로 전환' },
+-  zh: { toLight: '切换到浅色主题', toDark: '切换到深色主题' },
+-  ja: { toLight: 'ライトテーマに切り替え', toDark: 'ダークテーマに切り替え' },
+-  de: { toLight: 'Zum hellen Design wechseln', toDark: 'Zum dunklen Design wechseln' },
+-  sv: { toLight: 'Byt till ljust tema', toDark: 'Byt till mörkt tema' },
++const labels: Record<string, { toLight: string; toDark: string; toKorean: string }> = {
++  ru: { toLight: 'Включить светлую тему', toDark: 'Включить тёмную тему', toKorean: 'Включить корейскую тему' },
++  en: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme', toKorean: 'Switch to Korean theme' },
++  fr: { toLight: 'Passer au thème clair', toDark: 'Passer au thème sombre', toKorean: 'Passer au thème coréen' },
++  es: { toLight: 'Cambiar al tema claro', toDark: 'Cambiar al tema oscuro', toKorean: 'Cambiar al tema coreano' },
++  ko: { toLight: '라이트 테마로 전환', toDark: '다크 테마로 전환', toKorean: '한국 전통 테마로 전환' },
++  zh: { toLight: '切换到浅色主题', toDark: '切换到深色主题', toKorean: '切换到韩式主题' },
++  ja: { toLight: 'ライトテーマに切り替え', toDark: 'ダークテーマに切り替え', toKorean: '韓国風テーマに切り替え' },
++  de: { toLight: 'Zum hellen Design wechseln', toDark: 'Zum dunklen Design wechseln', toKorean: 'Zum koreanischen Design wechseln' },
++  sv: { toLight: 'Byt till ljust tema', toDark: 'Byt till mörkt tema', toKorean: 'Byt till koreanskt tema' },
+ };
+ const l = labels[lang] ?? labels.en;
+ ---
+@@ -22,6 +22,7 @@ const l = labels[lang] ?? labels.en;
+   data-theme-toggle
+   data-label-light={l.toLight}
+   data-label-dark={l.toDark}
++  data-label-korean={l.toKorean}
+   aria-label={l.toLight}
+   title={l.toLight}
+ >
+@@ -32,4 +33,8 @@ const l = labels[lang] ?? labels.en;
+   <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+     <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+   </svg>
++  <svg class="icon-flower" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
++    {[0, 72, 144, 216, 288].map((angle) => <path d="M12 12c-2.8-1.7-3.2-5.4-1.3-7 .8-.7 1.8-.7 2.6 0 1.9 1.6 1.5 5.3-1.3 7Z" transform={`rotate(${angle} 12 12)`} />)}
++    <circle cx="12" cy="12" r="1.3" />
++  </svg>
+ </button>
+diff --git a/src/layouts/Base.astro b/src/layouts/Base.astro
+index df91952..3ea5e25 100644
+--- a/src/layouts/Base.astro
++++ b/src/layouts/Base.astro
+@@ -1,5 +1,6 @@
+ ---
+ import '../styles/global.css';
++import '../styles/korean.css';
+ import type { SiteContent } from '../data';
+ interface Props {
+   content: SiteContent;
+@@ -21,7 +22,7 @@ const pagePath = Astro.url.pathname
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <title>{pageTitle}</title>
+     <meta name="description" content={ui.siteDescription} />
+-    <meta name="theme-color" content="#12161B" />
++    <meta name="theme-color" content="#08090B" />
+     <meta name="yandex-verification" content="1317636d998bd589" />
+     <meta name="color-scheme" content="dark light" />
+     <script is:inline src="/theme.js"></script>
+diff --git a/src/styles/global.css b/src/styles/global.css
+index d69c7a9..5ce44ea 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -1,76 +1,35 @@
+ @import '@fontsource-variable/manrope';
+-@import '@fontsource-variable/noto-serif';
+ 
+-/* ==========================================================================
+-   Стиль «Минхва» (민화) — корейская народная живопись, весна.
+-   Бумага ханджи, плоские яркие цвета, цветущая ветка, солнечный диск, облака,
+-   пять цветов обансэк в «сэктонг»-полосе. Тёмная тема — лунная весенняя ночь.
+-   Все цвета — переменные ниже; светлая тема включается атрибутом
+-   data-theme="light" на <html> (его ставит /theme.js).
+-   ========================================================================== */
+ :root {
+-  /* основа: ночная весна, тушь и бумага */
+-  --color-background: #12161b;
+-  --color-surface: #1a2025;
+-  --color-surface-elevated: #232a30;
+-  --color-text-primary: #f3ecdb;
+-  --color-text-secondary: #b9b09b;
+-  --color-accent: #f08aa8;                    /* азалия (진달래) */
+-  --color-accent-hover: #ffb8cb;
+-  --color-border: #343c43;
++  --color-background: #08090b;
++  --color-surface: #111318;
++  --color-surface-elevated: #191d24;
++  --color-text-primary: #f2f4f7;
++  --color-text-secondary: #969eab;
++  --color-accent: #5b8def;
++  --color-accent-hover: #a5c4ff;
++  --color-border: #292e38;
+ 
+   /* вспомогательные цвета, которые меняются вместе с темой */
+-  --accent-rgb: 240 138 168;
+-  --gold-rgb: 240 205 106;                    /* форзиция (개나리) */
+-  --on-accent: #1a0f14;                       /* текст на акцентной кнопке */
+-  --header-bg: rgb(18 22 27 / 0.84);
+-  --accent-surface: #2c2027;                  /* «центральные» узлы схем */
+-  --placeholder-a: #1e262b;
+-  --placeholder-b: #151b1f;
+-  --on-point: #12161b;                        /* текст на выбранной точке матрицы */
+-  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.4);
+-  --shadow-card: 0 18px 48px rgb(0 0 0 / 0.3);
+-  --shadow-photo: 0 24px 72px rgb(0 0 0 / 0.34);
+-  --shadow-art: 0 22px 40px rgb(0 0 0 / 0.38);
++  --on-accent: #06080c;                       /* текст на акцентной кнопке */
++  --header-bg: rgb(8 9 11 / 0.82);
++  --accent-surface: #111a2a;                  /* «центральные» узлы схем */
++  --placeholder-a: #121722;
++  --placeholder-b: #0d1016;
++  --on-point: #08090b;                        /* текст на выбранной точке матрицы */
++  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.35);
++  --shadow-card: 0 18px 48px rgb(0 0 0 / 0.24);
++  --shadow-photo: 0 24px 72px rgb(0 0 0 / 0.28);
+   color-scheme: dark;
+ 
+-  /* декор: живопись, лепестки, солнце */
+-  --sun-rgb: 233 223 192;                     /* луна */
+-  --sun-alpha: 0.13;
+-  --petal-a: #f08aa8;
+-  --petal-b: #f7d9e0;
+-  --m-paper: #1b2227;
+-  --m-ink: #a89a82;
+-  --m-blossom: #f7d9e0;
+-  --m-blush: #f08aa8;
+-  --m-gold: #f0cd6a;
+-  --m-sun: #e9dfc0;
+-  --m-sun-opacity: 0.92;
+-  --m-hill-1: #1f2d29;
+-  --m-hill-2: #26382f;
+-  --m-hill-3: #2f4a38;
+-  --m-cloud: #2b343a;
+-  --m-seal: #d4443d;
+-  --m-seal-mark: #f3ecdb;
+-
+-  /* бумага ханджи: мелкое зерно */
+-  --paper-opacity: 0.2;
+-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+-
+-  /* пятилепестковый цветок (маска для маркеров и разделителей) */
+-  --flower-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/svg%3E");
+-
+-  /* сэктонг: пять цветов обансэк и весенняя зелень */
+-  --saek-red: #d94b4b;
+-  --saek-yellow: #e8b93c;
+-  --saek-green: #6fa05a;
+-  --saek-blue: #3f6fa6;
+-  --saek-pink: #ec8fab;
++  /* RGB-тройки для свечений и теней (одинаковы в тёмной и светлой темах; корейская тема переопределяет) */
++  --accent-rgb: 91 141 239;
++  --sheen-rgb: 165 196 255;
++  --glow-rgb: 59 104 190;
+ 
+   --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+-  --font-serif: 'Noto Serif Variable', 'Noto Serif', 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
+ 
+-  --radius: 4px;
++  --radius: 6px;
+   --gutter: clamp(20px, 5vw, 56px);
+   --max: 1200px;
+   --header-h: 60px;
+@@ -83,51 +42,28 @@
+   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+ }
+ 
+-/* ---------- Светлая тема: дневная весна на бумаге ханджи ---------- */
++/* ---------- Светлая тема ----------
++   Включается атрибутом data-theme="light" на <html> (его ставит /theme.js). */
+ :root[data-theme='light'] {
+-  --color-background: #f7f1e1;
+-  --color-surface: #fcf8ec;
+-  --color-surface-elevated: #efe6cf;
+-  --color-text-primary: #2a2420;
+-  --color-text-secondary: #62594a;
+-  --color-accent: #b5335c;
+-  --color-accent-hover: #8f2147;
+-  --color-border: #d9cdb0;
++  --color-background: #f5f7fa;
++  --color-surface: #ffffff;
++  --color-surface-elevated: #edf1f7;
++  --color-text-primary: #12161d;
++  --color-text-secondary: #566070;
++  --color-accent: #2c5fd0;
++  --color-accent-hover: #1b43a6;
++  --color-border: #d3d9e3;
+ 
+-  --accent-rgb: 181 51 92;
+-  --gold-rgb: 217 162 27;
+-  --on-accent: #fffaf0;
+-  --header-bg: rgb(247 241 225 / 0.86);
+-  --accent-surface: #f6dfe3;
+-  --placeholder-a: #f1e7cf;
+-  --placeholder-b: #faf5e8;
++  --on-accent: #ffffff;
++  --header-bg: rgb(245 247 250 / 0.85);
++  --accent-surface: #e6edfb;
++  --placeholder-a: #e9eff9;
++  --placeholder-b: #f7f9fc;
+   --on-point: #ffffff;
+-  --shadow-menu: 0 12px 32px rgb(74 52 28 / 0.16);
+-  --shadow-card: 0 18px 48px rgb(74 52 28 / 0.14);
+-  --shadow-photo: 0 24px 72px rgb(74 52 28 / 0.18);
+-  --shadow-art: 0 22px 40px rgb(74 52 28 / 0.2);
++  --shadow-menu: 0 12px 32px rgb(20 33 61 / 0.14);
++  --shadow-card: 0 18px 48px rgb(20 33 61 / 0.12);
++  --shadow-photo: 0 24px 72px rgb(20 33 61 / 0.16);
+   color-scheme: light;
+-
+-  --sun-rgb: 232 185 60;                      /* солнце */
+-  --sun-alpha: 0.24;
+-  --petal-a: #f2a3bb;
+-  --petal-b: #fbd6e0;
+-  --m-paper: #fbf3dc;
+-  --m-ink: #3a2f26;
+-  --m-blossom: #f9cdd8;
+-  --m-blush: #e0698f;
+-  --m-gold: #d9a21b;
+-  --m-sun: #f2cf6b;
+-  --m-sun-opacity: 1;
+-  --m-hill-1: #d4e4b8;
+-  --m-hill-2: #adcd94;
+-  --m-hill-3: #86b072;
+-  --m-cloud: #fffaf0;
+-  --m-seal: #c8352f;
+-  --m-seal-mark: #fbf3dc;
+-
+-  --paper-opacity: 0.28;
+-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+ }
+ 
+ *, *::before, *::after { box-sizing: border-box; }
+@@ -245,7 +181,7 @@ a { color: inherit; text-decoration: none; }
+   padding: 0 10px;
+   font-size: var(--fs-small);
+   background: var(--color-accent);
+-  color: var(--on-accent);
++  color: #06080c;
+   font-weight: 600;
+   border-radius: var(--radius);
+   transition: background-color 0.25s var(--ease), transform 0.2s var(--ease);
+@@ -278,9 +214,12 @@ a { color: inherit; text-decoration: none; }
+ }
+ .theme-toggle:hover { color: var(--color-text-primary); border-color: var(--color-accent); background: var(--color-surface-elevated); }
+ .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+-.theme-toggle .icon-moon { display: none; }
++/* значок показывает, на какую тему кнопка переключит: тёмная → светлая (солнце), светлая → корейская (цветок), корейская → тёмная (луна) */
++.theme-toggle .icon-moon, .theme-toggle .icon-flower { display: none; }
+ :root[data-theme='light'] .theme-toggle .icon-sun { display: none; }
+-:root[data-theme='light'] .theme-toggle .icon-moon { display: block; }
++:root[data-theme='light'] .theme-toggle .icon-flower { display: block; }
++:root[data-theme='korean'] .theme-toggle .icon-sun { display: none; }
++:root[data-theme='korean'] .theme-toggle .icon-moon { display: block; }
+ 
+ /* короткая плавная смена цветов при нажатии на кнопку */
+ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+@@ -321,12 +260,11 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
+   position: absolute;
+   z-index: 0;
+   top: 50%;
+-  right: -10%;
+-  width: clamp(380px, 58vw, 760px);
++  right: -14%;
++  width: clamp(420px, 68vw, 860px);
+   aspect-ratio: 1;
+   border-radius: 50%;
+-  /* плоский диск (일월) и тонкое кольцо вокруг — как на ширме */
+-  background: radial-gradient(circle, rgb(var(--sun-rgb) / var(--sun-alpha)) 0 55%, transparent 55.4% 61%, rgb(var(--sun-rgb) / calc(var(--sun-alpha) * 0.7)) 61% 61.6%, transparent 62%);
++  background: radial-gradient(circle, rgb(var(--glow-rgb) / 0.15), rgb(var(--glow-rgb) / 0.045) 38%, transparent 70%);
+   pointer-events: none;
+   transform: translateY(-50%);
+ }
+@@ -384,27 +322,21 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
+ .btn:hover { background: var(--color-accent-hover); transform: translateY(-2px); box-shadow: 0 10px 28px rgb(var(--accent-rgb) / 0.2); }
+ .btn:hover svg { transform: translateY(3px); }
+ 
+-.hero-art { position: relative; justify-self: end; width: 100%; max-width: 440px; }
+-.hero-art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(var(--shadow-art)); }
++.hero-art { position: relative; justify-self: end; width: 100%; max-width: 440px; color: var(--color-border); }
++.hero-art svg { width: 100%; height: auto; overflow: visible; }
+ .js .hero-art svg { animation: art-float 8s ease-in-out 1.8s infinite; }
+-.hero-art .m-paper { fill: var(--m-paper); }
+-.hero-art .m-sun { fill: var(--m-sun); opacity: var(--m-sun-opacity); }
+-.hero-art .m-hill-1 { fill: var(--m-hill-1); }
+-.hero-art .m-hill-2 { fill: var(--m-hill-2); }
+-.hero-art .m-hill-3 { fill: var(--m-hill-3); }
+-.hero-art .m-line { fill: none; stroke: var(--m-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+-.hero-art .m-cloud { fill: var(--m-cloud); stroke: var(--m-ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+-.hero-art .m-branch { fill: none; stroke: var(--m-ink); stroke-linecap: round; stroke-linejoin: round; }
+-.hero-art .m-petal { fill: var(--m-blossom); stroke: var(--m-ink); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+-.hero-art .m-blush { fill: var(--m-blush); }
+-.hero-art .m-gold { fill: var(--m-gold); }
+-.hero-art .m-seal { fill: var(--m-seal); }
+-.hero-art .m-seal-mark { fill: none; stroke: var(--m-seal-mark); stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+-.hero-art .m-frame { fill: none; stroke: var(--m-ink); vector-effect: non-scaling-stroke; }
+-.hero-art text { font-family: var(--font-serif); fill: var(--color-text-secondary); font-size: 10px; letter-spacing: 0.08em; }
+-.js .hero-art .bloom { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: bloom-in 0.9s var(--ease) var(--d, 1s) forwards; }
+-@keyframes bloom-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
+-
++.hero-art .g-line { stroke: currentColor; fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
++.hero-art .g-accent { stroke: var(--color-accent); fill: none; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
++.hero-art .g-dot { fill: var(--color-accent); }
++.hero-art .g-dot-ring { fill: none; stroke: var(--color-accent-hover); stroke-width: 1; vector-effect: non-scaling-stroke; }
++.js .hero-art .g-dot-ring { transform-box: fill-box; transform-origin: center; animation: marker-pulse 3s ease-out 1.8s infinite; }
++.hero-art .g-label-backdrop { fill: var(--color-background); }
++.hero-art text {
++  font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.12em;
++  fill: var(--color-text-secondary);
++}
++.hero-art .g-label-title { fill: var(--color-accent-hover); font-size: 12px; font-weight: 700; }
++.hero-art .g-label-subtitle { font-size: 8px; letter-spacing: 0.04em; }
+ .coords { margin-top: 12px; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--color-text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+ 
+ @media (max-width: 860px) {
+@@ -918,7 +850,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
+   inset: -80% -35%;
+   pointer-events: none;
+   opacity: 0;
+-  background: linear-gradient(110deg, transparent 42%, rgb(var(--gold-rgb) / 0.10) 49%, rgb(var(--gold-rgb) / 0.22) 50%, transparent 57%);
++  background: linear-gradient(110deg, transparent 42%, rgb(var(--sheen-rgb) / 0.09) 49%, rgb(var(--sheen-rgb) / 0.2) 50%, transparent 57%);
+   transform: translateX(-45%);
+ }
+ .card.is-link:hover .card-art::after { animation: art-sheen 1.2s var(--ease) both; }
+@@ -1152,8 +1084,6 @@ transform: none;
+   .photo-image { transition: none; }
+   .js .draw { stroke-dashoffset: 0; }
+   .js .pop { opacity: 1; }
+-  .js .hero-art .bloom { animation: none !important; opacity: 1 !important; scale: 1 !important; }
+-  .petals { display: none; }
+   .js .hero-art .g-dot-ring,
+   .js .card.is-visible .schedule-event,
+   .js .card.is-visible .geo-marker,
+@@ -1168,90 +1098,5 @@ transform: none;
+   .signature li + li::before { content: none; }
+ }
+ 
+-/* ==========================================================================
+-   Минхва: оформление
+-   ========================================================================== */
+-html { scrollbar-color: var(--color-border) transparent; }
+-::selection { background: rgb(var(--accent-rgb) / 0.32); color: var(--color-text-primary); }
+-
+-/* бумага ханджи: зерно и волокна лежат под всем содержимым */
+-body { position: relative; }
+-body::before {
+-  content: '';
+-  position: fixed;
+-  inset: 0;
+-  z-index: -1;
+-  pointer-events: none;
+-  background-image: var(--paper-grain);
+-  opacity: var(--paper-opacity);
+-}
+-
+-/* заголовки — гарнитура с засечками, как в мёнджо; текст остаётся без засечек */
+-h1, h2, h3, .brand-name, .direction-title, .about-tagline { font-family: var(--font-serif); }
+-.hero h1, .projects-intro h1, .about-document h1 { letter-spacing: -0.02em; }
+-.section-head h2, .about-document h2, .about-document h3, .card h3, .project-details h2, .direction-title { letter-spacing: -0.01em; }
+-.brand-name { font-weight: 700; letter-spacing: 0.02em; }
+-
+-/* разделитель разделов: тонкая линия и цветок азалии посередине */
+-.section { position: relative; border-top: 0; }
+-.section::before {
+-  content: '';
+-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+-  background: linear-gradient(90deg, var(--color-border) calc(50% - 20px), transparent calc(50% - 20px) calc(50% + 20px), var(--color-border) calc(50% + 20px));
+-}
+-.section::after {
+-  content: '';
+-  position: absolute; top: -9px; left: 50%;
+-  width: 18px; height: 18px;
+-  translate: -50% 0;
+-  background: var(--color-accent);
+-  -webkit-mask: var(--flower-mask) center / contain no-repeat;
+-  mask: var(--flower-mask) center / contain no-repeat;
+-}
+-
+-/* маркеры списков — цветки вместо точек */
+-.about-document li::before {
+-  top: 0.46em;
+-  width: 11px; height: 11px;
+-  border-radius: 0;
+-  background: var(--color-accent);
+-  -webkit-mask: var(--flower-mask) center / contain no-repeat;
+-  mask: var(--flower-mask) center / contain no-repeat;
+-}
+-
+-/* рамка-паспарту внутри иллюстраций карточек, как в оформлении свитка */
+-.project-illustration { position: relative; }
+-.card-art::before, .project-illustration::before {
+-  content: '';
+-  position: absolute; inset: 8px; z-index: 1;
+-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 38%, transparent);
+-  pointer-events: none;
+-}
+-
+-/* сэктонг — «радужные» полосы пяти цветов над подвалом */
+-.site-footer { position: relative; border-top: 0; }
+-.site-footer::before {
+-  content: '';
+-  position: absolute; top: 0; left: 0; right: 0; height: 5px;
+-  background: repeating-linear-gradient(90deg, var(--saek-red) 0 16px, var(--saek-yellow) 16px 32px, var(--saek-green) 32px 48px, var(--saek-blue) 48px 64px, var(--saek-pink) 64px 80px);
+-  opacity: 0.9;
+-}
+-
+-/* лепестки на первом экране: девять штук, медленно, без JS их нет */
+-.petals { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+-.petals i {
+-  position: absolute; top: -24px; left: var(--x);
+-  width: var(--s); height: calc(var(--s) * 1.25);
+-  border-radius: 100% 0 100% 0;
+-  background: var(--petal-a);
+-  opacity: 0;
+-}
+-.petals i:nth-child(even) { background: var(--petal-b); }
+-.js .petals i { animation: petal-fall var(--t) linear var(--d) infinite; }
+-@keyframes petal-fall {
+-  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+-  8% { opacity: 0.85; }
+-  50% { translate: var(--sway) 45svh; rotate: 200deg; }
+-  92% { opacity: 0.7; }
+-  100% { opacity: 0; translate: calc(var(--sway) * -0.6) min(780px, 100svh); rotate: 380deg; }
+-}
++/* Декор корейской темы: в стандартных темах скрыт (см. korean.css) */
++.hero-art .art-korean, .brand-mark--korean, .petals { display: none; }
+diff --git a/src/styles/korean.css b/src/styles/korean.css
+new file mode 100644
+index 0000000..eae45b5
+--- /dev/null
++++ b/src/styles/korean.css
+@@ -0,0 +1,267 @@
++@import '@fontsource-variable/noto-serif';
++
++/* ==========================================================================
++   Корейская тема — «Минхва» (민화) с русскими народными мотивами.
++   Включается атрибутом data-theme="korean" на <html> (его ставит /theme.js).
++
++   Основа — светлая бумага ханджи, весенняя азалия и форзиция, тушь.
++   Корейское: картина минхва (цветущая ветка, солнце 일월, сорока 까치, облака 서운),
++   пять цветов обансэк, печать со знаком 봄.
++   Русское: хохломская рама (красный лак, золотая лоза и ягоды), рушниковая вышивка
++   крестом, гжельская синева. Красный, золото, синий и чёрный общие у обеих традиций.
++
++   Всё, что относится к этой теме, лежит здесь; в стандартных темах (тёмной и светлой)
++   этот файл ничего не меняет. Подробности в global.css: декор скрыт по умолчанию.
++   ========================================================================== */
++:root[data-theme='korean'] {
++  --color-background: #f6f0df;
++  --color-surface: #fbf7ea;
++  --color-surface-elevated: #eee4cc;
++  --color-text-primary: #2b2420;
++  --color-text-secondary: #5f5646;
++  --color-accent: #a82e56;
++  --color-accent-hover: #86203f;
++  --color-border: #d6c9aa;
++
++  --accent-rgb: 168 46 86;
++  --sheen-rgb: 217 162 27;
++  --glow-rgb: 232 185 60;
++  --on-accent: #fffaf0;
++  --header-bg: rgb(246 240 223 / 0.88);
++  --accent-surface: #f4dde0;
++  --placeholder-a: #f0e6cd;
++  --placeholder-b: #faf5e8;
++  --on-point: #ffffff;
++  --shadow-menu: 0 12px 32px rgb(74 52 28 / 0.16);
++  --shadow-card: 0 18px 48px rgb(74 52 28 / 0.14);
++  --shadow-photo: 0 24px 72px rgb(74 52 28 / 0.18);
++  --shadow-art: 0 18px 34px rgb(74 52 28 / 0.22);
++  color-scheme: light;
++
++  --font-serif: 'Noto Serif Variable', 'Noto Serif', 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
++  --radius: 4px;
++
++  /* солнце первого экрана */
++  --sun-rgb: 232 185 60;
++  --sun-alpha: 0.2;
++
++  /* картина */
++  --petal-a: #f2a3bb;
++  --petal-b: #fbd6e0;
++  --m-paper: #fbf3dc;
++  --m-ink: #3a2f26;
++  --m-blossom: #f9cdd8;
++  --m-blush: #e0698f;
++  --m-gold: #d9a21b;
++  --m-sun: #f2cf6b;
++  --m-hill-1: #d4e4b8;
++  --m-hill-2: #adcd94;
++  --m-hill-3: #86b072;
++  --m-cloud: #fffaf0;
++  --m-seal: #c8352f;
++  --m-seal-mark: #fbf3dc;
++
++  /* рама и сорока */
++  --k-lacquer: #8f1f27;
++  --k-gold: #d0a03a;
++  --k-berry: #c63b3f;
++  --k-magpie: #1f2a44;
++  --k-wing: #2f5f93;
++
++  /* обансэк (сэктонг) */
++  --saek-red: #c8352f;
++  --saek-yellow: #e8b93c;
++  --saek-green: #6fa05a;
++  --saek-blue: #2f5f93;
++  --saek-pink: #ec8fab;
++}
++
++/* ---------- Основа: бумага ханджи ---------- */
++:root[data-theme='korean'] ::selection { background: rgb(var(--accent-rgb) / 0.28); color: var(--color-text-primary); }
++:root[data-theme='korean'] body::before {
++  content: '';
++  position: fixed;
++  inset: 0;
++  z-index: -1;
++  pointer-events: none;
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
++  opacity: 0.2;
++}
++
++/* ---------- Типографика: заголовки с засечками, как в мёнджо ---------- */
++:root[data-theme='korean'] h1,
++:root[data-theme='korean'] h2,
++:root[data-theme='korean'] h3,
++:root[data-theme='korean'] .brand-name,
++:root[data-theme='korean'] .direction-title,
++:root[data-theme='korean'] .about-tagline { font-family: var(--font-serif); }
++:root[data-theme='korean'] .hero h1,
++:root[data-theme='korean'] .projects-intro h1,
++:root[data-theme='korean'] .about-document h1 { letter-spacing: -0.02em; }
++:root[data-theme='korean'] .section-head h2,
++:root[data-theme='korean'] .about-document h2,
++:root[data-theme='korean'] .about-document h3,
++:root[data-theme='korean'] .card h3,
++:root[data-theme='korean'] .project-details h2,
++:root[data-theme='korean'] .direction-title { letter-spacing: -0.01em; }
++:root[data-theme='korean'] .brand-name { font-weight: 700; letter-spacing: 0.02em; }
++
++/* ---------- Шапка: логотип-цветок, стежки крестом по нижнему краю ---------- */
++:root[data-theme='korean'] .brand-mark:not(.brand-mark--korean) { display: none; }
++:root[data-theme='korean'] .brand-mark--korean { display: block; }
++:root[data-theme='korean'] .site-header.is-scrolled { border-color: transparent; }
++:root[data-theme='korean'] .site-header::after {
++  content: '';
++  position: absolute;
++  left: 0; right: 0; bottom: -6px;
++  height: 6px;
++  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M1 1L5 5M5 1L1 5' stroke='%23b3262e' stroke-width='1.2' fill='none'/%3E%3Cpath d='M9 1L13 5M13 1L9 5' stroke='%23c99a2e' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") repeat-x left top / 16px 6px;
++  opacity: 0.85;
++  pointer-events: none;
++}
++:root[data-theme='korean'] .btn-login { color: var(--on-accent); }
++
++/* ---------- Первый экран: солнце 일월, картина в раме, лепестки ---------- */
++:root[data-theme='korean'] .hero::before {
++  right: -10%;
++  width: clamp(380px, 58vw, 760px);
++  background: radial-gradient(circle,
++    rgb(var(--sun-rgb) / var(--sun-alpha)) 0 55%, transparent 55.4% 61%,
++    rgb(var(--sun-rgb) / calc(var(--sun-alpha) * 0.7)) 61% 61.6%, transparent 62%);
++}
++:root[data-theme='korean'] .eyebrow::before {
++  width: 40px; height: 8px;
++  background: var(--color-accent);
++  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 3.5h29v1H0z'/%3E%3Cpath d='M34 .6L37.4 4L34 7.4L30.6 4Z'/%3E%3C/svg%3E") left center / contain no-repeat;
++  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 3.5h29v1H0z'/%3E%3Cpath d='M34 .6L37.4 4L34 7.4L30.6 4Z'/%3E%3C/svg%3E") left center / contain no-repeat;
++}
++:root[data-theme='korean'] .hero-art .art-standard { display: none; }
++:root[data-theme='korean'] .hero-art .art-korean { display: block; filter: drop-shadow(var(--shadow-art)); }
++
++:root[data-theme='korean'] .hero-art .k-lacquer { fill: var(--k-lacquer); }
++:root[data-theme='korean'] .hero-art .k-gold-line { fill: none; stroke: var(--k-gold); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
++:root[data-theme='korean'] .hero-art .k-vine { fill: none; stroke: var(--k-gold); stroke-width: 1.8; stroke-linecap: round; }
++:root[data-theme='korean'] .hero-art .k-berry { fill: var(--k-berry); stroke: var(--k-gold); stroke-width: 1.1; }
++:root[data-theme='korean'] .hero-art .k-leaf,
++:root[data-theme='korean'] .hero-art .k-rosette { fill: var(--k-gold); }
++
++:root[data-theme='korean'] .hero-art .m-paper { fill: var(--m-paper); }
++:root[data-theme='korean'] .hero-art .m-sun { fill: var(--m-sun); }
++:root[data-theme='korean'] .hero-art .m-hill-1 { fill: var(--m-hill-1); }
++:root[data-theme='korean'] .hero-art .m-hill-2 { fill: var(--m-hill-2); }
++:root[data-theme='korean'] .hero-art .m-hill-3 { fill: var(--m-hill-3); }
++:root[data-theme='korean'] .hero-art .m-line { fill: none; stroke: var(--m-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
++:root[data-theme='korean'] .hero-art .m-cloud { fill: var(--m-cloud); stroke: var(--m-ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
++:root[data-theme='korean'] .hero-art .m-branch { fill: none; stroke: var(--m-ink); stroke-linecap: round; stroke-linejoin: round; }
++:root[data-theme='korean'] .hero-art .m-petal { fill: var(--m-blossom); stroke: var(--m-ink); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
++:root[data-theme='korean'] .hero-art .m-blush { fill: var(--m-blush); }
++:root[data-theme='korean'] .hero-art .m-gold { fill: var(--m-gold); }
++:root[data-theme='korean'] .hero-art .m-seal { fill: var(--m-seal); }
++:root[data-theme='korean'] .hero-art .m-seal-mark { fill: none; stroke: var(--m-seal-mark); stroke-width: 1.9; stroke-linecap: square; stroke-linejoin: miter; }
++
++/* сорока */
++:root[data-theme='korean'] .hero-art .k-m-body,
++:root[data-theme='korean'] .hero-art .k-m-tail { fill: var(--k-magpie); }
++:root[data-theme='korean'] .hero-art .k-m-belly { fill: #fbf3dc; }
++:root[data-theme='korean'] .hero-art .k-m-wing { fill: var(--k-wing); stroke: var(--k-magpie); stroke-width: 0.6; stroke-linejoin: round; }
++:root[data-theme='korean'] .hero-art .k-m-tail-sheen { fill: var(--k-wing); opacity: 0.85; }
++:root[data-theme='korean'] .hero-art .k-m-beak { fill: #1a1410; }
++:root[data-theme='korean'] .hero-art .k-m-eye { fill: #fff; }
++:root[data-theme='korean'] .hero-art .k-m-pupil { fill: #111; }
++:root[data-theme='korean'] .hero-art .k-m-leg { fill: none; stroke: #3a2f26; stroke-width: 1.4; stroke-linecap: round; }
++
++:root[data-theme='korean'] .js .hero-art .bloom { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: k-bloom-in 0.9s var(--ease) var(--d, 1s) forwards; }
++@keyframes k-bloom-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
++
++/* лепестки, падающие на первом экране */
++:root[data-theme='korean'] .petals { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
++:root[data-theme='korean'] .petals i {
++  position: absolute; top: -24px; left: var(--x);
++  width: var(--s); height: calc(var(--s) * 1.25);
++  border-radius: 100% 0 100% 0;
++  background: var(--petal-a);
++  opacity: 0;
++}
++:root[data-theme='korean'] .petals i:nth-child(even) { background: var(--petal-b); }
++:root[data-theme='korean'] .js .petals i { animation: k-petal-fall var(--t) linear var(--d) infinite; }
++@keyframes k-petal-fall {
++  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
++  8% { opacity: 0.85; }
++  50% { translate: var(--sway) 45svh; rotate: 200deg; }
++  92% { opacity: 0.7; }
++  100% { opacity: 0; translate: calc(var(--sway) * -0.6) min(780px, 100svh); rotate: 380deg; }
++}
++
++/* ---------- Разделитель разделов: цветок азалии с ромбами, как на рушнике ---------- */
++:root[data-theme='korean'] .section { position: relative; border-top: 0; }
++:root[data-theme='korean'] .section::before {
++  content: '';
++  position: absolute; top: 0; left: 0; right: 0; height: 1px;
++  background: linear-gradient(90deg, var(--color-border) calc(50% - 66px), transparent calc(50% - 66px) calc(50% + 66px), var(--color-border) calc(50% + 66px));
++}
++:root[data-theme='korean'] .section::after {
++  content: '';
++  position: absolute; top: -9px; left: 50%;
++  width: 120px; height: 18px;
++  translate: -50% 0;
++  background: var(--color-accent);
++  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18'%3E%3Cg transform='translate(60 9.6) scale(0.62)'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M36 5.2L39.8 9L36 12.8L32.2 9ZM84 5.2L87.8 9L84 12.8L80.2 9Z'/%3E%3Ccircle cx='22' cy='9' r='1.5'/%3E%3Ccircle cx='98' cy='9' r='1.5'/%3E%3Ccircle cx='10' cy='9' r='1'/%3E%3Ccircle cx='110' cy='9' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
++  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18'%3E%3Cg transform='translate(60 9.6) scale(0.62)'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M36 5.2L39.8 9L36 12.8L32.2 9ZM84 5.2L87.8 9L84 12.8L80.2 9Z'/%3E%3Ccircle cx='22' cy='9' r='1.5'/%3E%3Ccircle cx='98' cy='9' r='1.5'/%3E%3Ccircle cx='10' cy='9' r='1'/%3E%3Ccircle cx='110' cy='9' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
++}
++
++/* ---------- Мелочи: кнопка с «стежком», цветки в списках, пунктирные линии ---------- */
++:root[data-theme='korean'] .btn:not(:focus-visible) { outline: 1px dashed rgb(255 250 240 / 0.6); outline-offset: -4px; }
++:root[data-theme='korean'] .about-document li::before {
++  top: 0.46em;
++  width: 11px; height: 11px;
++  border-radius: 0;
++  background: var(--color-accent);
++  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
++  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
++}
++:root[data-theme='korean'] .about-document::before {
++  width: 2px;
++  background: repeating-linear-gradient(to bottom, var(--color-accent) 0 5px, transparent 5px 10px);
++  opacity: 0.55;
++}
++:root[data-theme='korean'] .directions,
++:root[data-theme='korean'] .contact-list,
++:root[data-theme='korean'] .timeline,
++:root[data-theme='korean'] .project-list { border-top-style: dashed; }
++:root[data-theme='korean'] .directions li,
++:root[data-theme='korean'] .contact-list li,
++:root[data-theme='korean'] .timeline li,
++:root[data-theme='korean'] .project-row { border-bottom-style: dashed; }
++
++/* рамка-паспарту внутри иллюстраций проектов, как в оформлении свитка */
++:root[data-theme='korean'] .project-illustration { position: relative; }
++:root[data-theme='korean'] .card-art::before,
++:root[data-theme='korean'] .project-illustration::before {
++  content: '';
++  position: absolute; inset: 8px; z-index: 1;
++  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 38%, transparent);
++  pointer-events: none;
++}
++
++/* ---------- Подвал: рушник и полоса обансэк ---------- */
++:root[data-theme='korean'] .site-footer { position: relative; border-top: 0; padding-top: 88px; }
++:root[data-theme='korean'] .site-footer::before {
++  content: '';
++  position: absolute; top: 0; left: 0; right: 0; height: 33px;
++  background:
++    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='27' shape-rendering='crispEdges'%3E%3Crect x='12' y='0' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='0' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='9' y='3' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='3' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='3' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='6' y='6' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='6' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='18' y='6' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='3' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='9' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='12' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='9' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='21' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='0' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='6' y='12' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='9' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='12' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='15' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='18' y='12' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='24' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='33' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='39' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='3' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='15' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='12' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='15' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='21' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='6' y='18' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='18' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='18' y='18' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='21' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='21' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='21' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='12' y='24' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='24' width='3' height='3' fill='%23c99a2e'/%3E%3C/svg%3E") repeat-x 0 3px / 48px 27px,
++    linear-gradient(#b3262e, #b3262e) top / 100% 1px no-repeat,
++    linear-gradient(#b3262e, #b3262e) bottom / 100% 1px no-repeat;
++}
++:root[data-theme='korean'] .site-footer::after {
++  content: '';
++  position: absolute; top: 39px; left: 0; right: 0; height: 4px;
++  background: repeating-linear-gradient(90deg, var(--saek-red) 0 16px, var(--saek-yellow) 16px 32px, var(--saek-green) 32px 48px, var(--saek-blue) 48px 64px, var(--saek-pink) 64px 80px);
++  opacity: 0.9;
++}
++
++/* ---------- Движение ---------- */
++@media (prefers-reduced-motion: reduce) {
++  :root[data-theme='korean'] .petals { display: none; }
++  :root[data-theme='korean'] .js .hero-art .bloom { animation: none !important; opacity: 1 !important; scale: 1 !important; }
++}
+-- 
+2.43.0
+

@@ -1,0 +1,267 @@
+@import '@fontsource-variable/noto-serif';
+
+/* ==========================================================================
+   Корейская тема — «Минхва» (민화) с русскими народными мотивами.
+   Включается атрибутом data-theme="korean" на <html> (его ставит /theme.js).
+
+   Основа — светлая бумага ханджи, весенняя азалия и форзиция, тушь.
+   Корейское: картина минхва (цветущая ветка, солнце 일월, сорока 까치, облака 서운),
+   пять цветов обансэк, печать со знаком 봄.
+   Русское: хохломская рама (красный лак, золотая лоза и ягоды), рушниковая вышивка
+   крестом, гжельская синева. Красный, золото, синий и чёрный общие у обеих традиций.
+
+   Всё, что относится к этой теме, лежит здесь; в стандартных темах (тёмной и светлой)
+   этот файл ничего не меняет. Подробности в global.css: декор скрыт по умолчанию.
+   ========================================================================== */
+:root[data-theme='korean'] {
+  --color-background: #f6f0df;
+  --color-surface: #fbf7ea;
+  --color-surface-elevated: #eee4cc;
+  --color-text-primary: #2b2420;
+  --color-text-secondary: #5f5646;
+  --color-accent: #a82e56;
+  --color-accent-hover: #86203f;
+  --color-border: #d6c9aa;
+
+  --accent-rgb: 168 46 86;
+  --sheen-rgb: 217 162 27;
+  --glow-rgb: 232 185 60;
+  --on-accent: #fffaf0;
+  --header-bg: rgb(246 240 223 / 0.88);
+  --accent-surface: #f4dde0;
+  --placeholder-a: #f0e6cd;
+  --placeholder-b: #faf5e8;
+  --on-point: #ffffff;
+  --shadow-menu: 0 12px 32px rgb(74 52 28 / 0.16);
+  --shadow-card: 0 18px 48px rgb(74 52 28 / 0.14);
+  --shadow-photo: 0 24px 72px rgb(74 52 28 / 0.18);
+  --shadow-art: 0 18px 34px rgb(74 52 28 / 0.22);
+  color-scheme: light;
+
+  --font-serif: 'Noto Serif Variable', 'Noto Serif', 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
+  --radius: 4px;
+
+  /* солнце первого экрана */
+  --sun-rgb: 232 185 60;
+  --sun-alpha: 0.2;
+
+  /* картина */
+  --petal-a: #f2a3bb;
+  --petal-b: #fbd6e0;
+  --m-paper: #fbf3dc;
+  --m-ink: #3a2f26;
+  --m-blossom: #f9cdd8;
+  --m-blush: #e0698f;
+  --m-gold: #d9a21b;
+  --m-sun: #f2cf6b;
+  --m-hill-1: #d4e4b8;
+  --m-hill-2: #adcd94;
+  --m-hill-3: #86b072;
+  --m-cloud: #fffaf0;
+  --m-seal: #c8352f;
+  --m-seal-mark: #fbf3dc;
+
+  /* рама и сорока */
+  --k-lacquer: #8f1f27;
+  --k-gold: #d0a03a;
+  --k-berry: #c63b3f;
+  --k-magpie: #1f2a44;
+  --k-wing: #2f5f93;
+
+  /* обансэк (сэктонг) */
+  --saek-red: #c8352f;
+  --saek-yellow: #e8b93c;
+  --saek-green: #6fa05a;
+  --saek-blue: #2f5f93;
+  --saek-pink: #ec8fab;
+}
+
+/* ---------- Основа: бумага ханджи ---------- */
+:root[data-theme='korean'] ::selection { background: rgb(var(--accent-rgb) / 0.28); color: var(--color-text-primary); }
+:root[data-theme='korean'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.2;
+}
+
+/* ---------- Типографика: заголовки с засечками, как в мёнджо ---------- */
+:root[data-theme='korean'] h1,
+:root[data-theme='korean'] h2,
+:root[data-theme='korean'] h3,
+:root[data-theme='korean'] .brand-name,
+:root[data-theme='korean'] .direction-title,
+:root[data-theme='korean'] .about-tagline { font-family: var(--font-serif); }
+:root[data-theme='korean'] .hero h1,
+:root[data-theme='korean'] .projects-intro h1,
+:root[data-theme='korean'] .about-document h1 { letter-spacing: -0.02em; }
+:root[data-theme='korean'] .section-head h2,
+:root[data-theme='korean'] .about-document h2,
+:root[data-theme='korean'] .about-document h3,
+:root[data-theme='korean'] .card h3,
+:root[data-theme='korean'] .project-details h2,
+:root[data-theme='korean'] .direction-title { letter-spacing: -0.01em; }
+:root[data-theme='korean'] .brand-name { font-weight: 700; letter-spacing: 0.02em; }
+
+/* ---------- Шапка: логотип-цветок, стежки крестом по нижнему краю ---------- */
+:root[data-theme='korean'] .brand-mark:not(.brand-mark--korean) { display: none; }
+:root[data-theme='korean'] .brand-mark--korean { display: block; }
+:root[data-theme='korean'] .site-header.is-scrolled { border-color: transparent; }
+:root[data-theme='korean'] .site-header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M1 1L5 5M5 1L1 5' stroke='%23b3262e' stroke-width='1.2' fill='none'/%3E%3Cpath d='M9 1L13 5M13 1L9 5' stroke='%23c99a2e' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") repeat-x left top / 16px 6px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+:root[data-theme='korean'] .btn-login { color: var(--on-accent); }
+
+/* ---------- Первый экран: солнце 일월, картина в раме, лепестки ---------- */
+:root[data-theme='korean'] .hero::before {
+  right: -10%;
+  width: clamp(380px, 58vw, 760px);
+  background: radial-gradient(circle,
+    rgb(var(--sun-rgb) / var(--sun-alpha)) 0 55%, transparent 55.4% 61%,
+    rgb(var(--sun-rgb) / calc(var(--sun-alpha) * 0.7)) 61% 61.6%, transparent 62%);
+}
+:root[data-theme='korean'] .eyebrow::before {
+  width: 40px; height: 8px;
+  background: var(--color-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 3.5h29v1H0z'/%3E%3Cpath d='M34 .6L37.4 4L34 7.4L30.6 4Z'/%3E%3C/svg%3E") left center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 3.5h29v1H0z'/%3E%3Cpath d='M34 .6L37.4 4L34 7.4L30.6 4Z'/%3E%3C/svg%3E") left center / contain no-repeat;
+}
+:root[data-theme='korean'] .hero-art .art-standard { display: none; }
+:root[data-theme='korean'] .hero-art .art-korean { display: block; filter: drop-shadow(var(--shadow-art)); }
+
+:root[data-theme='korean'] .hero-art .k-lacquer { fill: var(--k-lacquer); }
+:root[data-theme='korean'] .hero-art .k-gold-line { fill: none; stroke: var(--k-gold); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+:root[data-theme='korean'] .hero-art .k-vine { fill: none; stroke: var(--k-gold); stroke-width: 1.8; stroke-linecap: round; }
+:root[data-theme='korean'] .hero-art .k-berry { fill: var(--k-berry); stroke: var(--k-gold); stroke-width: 1.1; }
+:root[data-theme='korean'] .hero-art .k-leaf,
+:root[data-theme='korean'] .hero-art .k-rosette { fill: var(--k-gold); }
+
+:root[data-theme='korean'] .hero-art .m-paper { fill: var(--m-paper); }
+:root[data-theme='korean'] .hero-art .m-sun { fill: var(--m-sun); }
+:root[data-theme='korean'] .hero-art .m-hill-1 { fill: var(--m-hill-1); }
+:root[data-theme='korean'] .hero-art .m-hill-2 { fill: var(--m-hill-2); }
+:root[data-theme='korean'] .hero-art .m-hill-3 { fill: var(--m-hill-3); }
+:root[data-theme='korean'] .hero-art .m-line { fill: none; stroke: var(--m-ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+:root[data-theme='korean'] .hero-art .m-cloud { fill: var(--m-cloud); stroke: var(--m-ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+:root[data-theme='korean'] .hero-art .m-branch { fill: none; stroke: var(--m-ink); stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme='korean'] .hero-art .m-petal { fill: var(--m-blossom); stroke: var(--m-ink); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+:root[data-theme='korean'] .hero-art .m-blush { fill: var(--m-blush); }
+:root[data-theme='korean'] .hero-art .m-gold { fill: var(--m-gold); }
+:root[data-theme='korean'] .hero-art .m-seal { fill: var(--m-seal); }
+:root[data-theme='korean'] .hero-art .m-seal-mark { fill: none; stroke: var(--m-seal-mark); stroke-width: 1.9; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* сорока */
+:root[data-theme='korean'] .hero-art .k-m-body,
+:root[data-theme='korean'] .hero-art .k-m-tail { fill: var(--k-magpie); }
+:root[data-theme='korean'] .hero-art .k-m-belly { fill: #fbf3dc; }
+:root[data-theme='korean'] .hero-art .k-m-wing { fill: var(--k-wing); stroke: var(--k-magpie); stroke-width: 0.6; stroke-linejoin: round; }
+:root[data-theme='korean'] .hero-art .k-m-tail-sheen { fill: var(--k-wing); opacity: 0.85; }
+:root[data-theme='korean'] .hero-art .k-m-beak { fill: #1a1410; }
+:root[data-theme='korean'] .hero-art .k-m-eye { fill: #fff; }
+:root[data-theme='korean'] .hero-art .k-m-pupil { fill: #111; }
+:root[data-theme='korean'] .hero-art .k-m-leg { fill: none; stroke: #3a2f26; stroke-width: 1.4; stroke-linecap: round; }
+
+:root[data-theme='korean'] .js .hero-art .bloom { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: k-bloom-in 0.9s var(--ease) var(--d, 1s) forwards; }
+@keyframes k-bloom-in { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
+
+/* лепестки, падающие на первом экране */
+:root[data-theme='korean'] .petals { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+:root[data-theme='korean'] .petals i {
+  position: absolute; top: -24px; left: var(--x);
+  width: var(--s); height: calc(var(--s) * 1.25);
+  border-radius: 100% 0 100% 0;
+  background: var(--petal-a);
+  opacity: 0;
+}
+:root[data-theme='korean'] .petals i:nth-child(even) { background: var(--petal-b); }
+:root[data-theme='korean'] .js .petals i { animation: k-petal-fall var(--t) linear var(--d) infinite; }
+@keyframes k-petal-fall {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  8% { opacity: 0.85; }
+  50% { translate: var(--sway) 45svh; rotate: 200deg; }
+  92% { opacity: 0.7; }
+  100% { opacity: 0; translate: calc(var(--sway) * -0.6) min(780px, 100svh); rotate: 380deg; }
+}
+
+/* ---------- Разделитель разделов: цветок азалии с ромбами, как на рушнике ---------- */
+:root[data-theme='korean'] .section { position: relative; border-top: 0; }
+:root[data-theme='korean'] .section::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--color-border) calc(50% - 66px), transparent calc(50% - 66px) calc(50% + 66px), var(--color-border) calc(50% + 66px));
+}
+:root[data-theme='korean'] .section::after {
+  content: '';
+  position: absolute; top: -9px; left: 50%;
+  width: 120px; height: 18px;
+  translate: -50% 0;
+  background: var(--color-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18'%3E%3Cg transform='translate(60 9.6) scale(0.62)'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M36 5.2L39.8 9L36 12.8L32.2 9ZM84 5.2L87.8 9L84 12.8L80.2 9Z'/%3E%3Ccircle cx='22' cy='9' r='1.5'/%3E%3Ccircle cx='98' cy='9' r='1.5'/%3E%3Ccircle cx='10' cy='9' r='1'/%3E%3Ccircle cx='110' cy='9' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18'%3E%3Cg transform='translate(60 9.6) scale(0.62)'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/g%3E%3Cpath d='M36 5.2L39.8 9L36 12.8L32.2 9ZM84 5.2L87.8 9L84 12.8L80.2 9Z'/%3E%3Ccircle cx='22' cy='9' r='1.5'/%3E%3Ccircle cx='98' cy='9' r='1.5'/%3E%3Ccircle cx='10' cy='9' r='1'/%3E%3Ccircle cx='110' cy='9' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- Мелочи: кнопка с «стежком», цветки в списках, пунктирные линии ---------- */
+:root[data-theme='korean'] .btn:not(:focus-visible) { outline: 1px dashed rgb(255 250 240 / 0.6); outline-offset: -4px; }
+:root[data-theme='korean'] .about-document li::before {
+  top: 0.46em;
+  width: 11px; height: 11px;
+  border-radius: 0;
+  background: var(--color-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(0)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(72)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(144)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(216)'/%3E%3Cpath d='M0 0C-5-3-6-11-2-13Q0-11.6 2-13C6-11 5-3 0 0Z' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-theme='korean'] .about-document::before {
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--color-accent) 0 5px, transparent 5px 10px);
+  opacity: 0.55;
+}
+:root[data-theme='korean'] .directions,
+:root[data-theme='korean'] .contact-list,
+:root[data-theme='korean'] .timeline,
+:root[data-theme='korean'] .project-list { border-top-style: dashed; }
+:root[data-theme='korean'] .directions li,
+:root[data-theme='korean'] .contact-list li,
+:root[data-theme='korean'] .timeline li,
+:root[data-theme='korean'] .project-row { border-bottom-style: dashed; }
+
+/* рамка-паспарту внутри иллюстраций проектов, как в оформлении свитка */
+:root[data-theme='korean'] .project-illustration { position: relative; }
+:root[data-theme='korean'] .card-art::before,
+:root[data-theme='korean'] .project-illustration::before {
+  content: '';
+  position: absolute; inset: 8px; z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 38%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Подвал: рушник и полоса обансэк ---------- */
+:root[data-theme='korean'] .site-footer { position: relative; border-top: 0; padding-top: 88px; }
+:root[data-theme='korean'] .site-footer::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 33px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='27' shape-rendering='crispEdges'%3E%3Crect x='12' y='0' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='0' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='9' y='3' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='3' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='3' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='6' y='6' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='6' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='18' y='6' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='3' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='9' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='12' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='9' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='21' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='9' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='0' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='6' y='12' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='9' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='12' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='15' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='18' y='12' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='24' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='33' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='39' y='12' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='3' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='15' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='12' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='15' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='21' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='15' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='6' y='18' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='12' y='18' width='3' height='3' fill='%232a1b14'/%3E%3Crect x='18' y='18' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='9' y='21' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='15' y='21' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='21' width='3' height='3' fill='%23c99a2e'/%3E%3Crect x='12' y='24' width='3' height='3' fill='%23b3262e'/%3E%3Crect x='36' y='24' width='3' height='3' fill='%23c99a2e'/%3E%3C/svg%3E") repeat-x 0 3px / 48px 27px,
+    linear-gradient(#b3262e, #b3262e) top / 100% 1px no-repeat,
+    linear-gradient(#b3262e, #b3262e) bottom / 100% 1px no-repeat;
+}
+:root[data-theme='korean'] .site-footer::after {
+  content: '';
+  position: absolute; top: 39px; left: 0; right: 0; height: 4px;
+  background: repeating-linear-gradient(90deg, var(--saek-red) 0 16px, var(--saek-yellow) 16px 32px, var(--saek-green) 32px 48px, var(--saek-blue) 48px 64px, var(--saek-pink) 64px 80px);
+  opacity: 0.9;
+}
+
+/* ---------- Движение ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='korean'] .petals { display: none; }
+  :root[data-theme='korean'] .js .hero-art .bloom { animation: none !important; opacity: 1 !important; scale: 1 !important; }
+}

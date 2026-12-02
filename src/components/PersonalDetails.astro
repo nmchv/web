@@ -900,19 +900,29 @@ const roleLabels: Record<PointRole, string> = {
     --personal-raised: var(--color-surface-elevated);
     --personal-accent: var(--color-accent);
     --personal-accent-light: var(--color-accent-hover);
-    /* пять цветов обансэк: синий, зелёный, красный и жёлтый; белый и чёрный — это бумага и тушь */
-    --pt-primary: #8fb0dc;
-    --pt-derived: #9ccf8f;
-    --pt-supporting: #f0877f;
-    --pt-center: #f0cd6a;
+    --pt-primary: #a5c4ff;
+    --pt-derived: #83cfc4;
+    --pt-supporting: #c3a6ef;
+    --pt-center: #f2c879;
   }
-  /* в светлой теме пастельные цвета заменены на более глубокие, чтобы читались на бумаге */
+  /* в светлой теме пастельные цвета заменены на более глубокие, чтобы читались на белом */
   :global(:root[data-theme='light']) .personal-details {
+    --pt-primary: #2c5fd0;
+    --pt-derived: #0f7a6e;
+    --pt-supporting: #7a4fc0;
+    --pt-center: #9a5f08;
+  }
+  /* корейская тема: цвета обансэк — синий, зелёный, красный и золото */
+  :global(:root[data-theme='korean']) .personal-details {
     --pt-primary: #2f5f93;
     --pt-derived: #3d6b3c;
     --pt-supporting: #b8362f;
     --pt-center: #8a5a00;
   }
+  :global(:root[data-theme='korean']) .matrix-point--primary { background: color-mix(in srgb, #3f6fa6 24%, var(--personal-surface)); }
+  :global(:root[data-theme='korean']) .matrix-point--derived { background: color-mix(in srgb, #4f8a45 15%, var(--personal-surface)); }
+  :global(:root[data-theme='korean']) .matrix-point--supporting { background: color-mix(in srgb, #d94b4b 15%, var(--personal-surface)); }
+  :global(:root[data-theme='korean']) .matrix-point--center { background: color-mix(in srgb, #d9a21b 22%, var(--personal-surface)); }
 
   .personal-details > h2 { margin-top: clamp(52px, 8vw, 88px); }
   .personal-intro { max-width: 44em; margin-bottom: 24px; }
@@ -1043,10 +1053,10 @@ const roleLabels: Record<PointRole, string> = {
     transform: translate(-50%, -50%);
     transition: background-color 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), color 180ms var(--ease), scale 180ms var(--ease);
   }
-  .matrix-point--primary { --point-color: var(--pt-primary); width: clamp(42px, 10vw, 58px); background: color-mix(in srgb, #3f6fa6 24%, var(--personal-surface)); font-size: 0.9rem; font-weight: 700; }
-  .matrix-point--derived { --point-color: var(--pt-derived); width: clamp(36px, 8vw, 48px); background: color-mix(in srgb, #4f8a45 15%, var(--personal-surface)); }
-  .matrix-point--supporting { --point-color: var(--pt-supporting); width: clamp(30px, 6.8vw, 39px); background: color-mix(in srgb, #d94b4b 15%, var(--personal-surface)); font-size: 0.68rem; }
-  .matrix-point--center { --point-color: var(--pt-center); width: clamp(48px, 11vw, 64px); background: color-mix(in srgb, #d9a21b 22%, var(--personal-surface)); font-size: 1rem; font-weight: 700; }
+  .matrix-point--primary { --point-color: var(--pt-primary); width: clamp(42px, 10vw, 58px); background: color-mix(in srgb, #31589a 24%, var(--personal-surface)); font-size: 0.9rem; font-weight: 700; }
+  .matrix-point--derived { --point-color: var(--pt-derived); width: clamp(36px, 8vw, 48px); background: color-mix(in srgb, #16766d 15%, var(--personal-surface)); }
+  .matrix-point--supporting { --point-color: var(--pt-supporting); width: clamp(30px, 6.8vw, 39px); background: color-mix(in srgb, #694598 15%, var(--personal-surface)); font-size: 0.68rem; }
+  .matrix-point--center { --point-color: var(--pt-center); width: clamp(48px, 11vw, 64px); background: color-mix(in srgb, #8b5d13 22%, var(--personal-surface)); font-size: 1rem; font-weight: 700; }
   .matrix-point:hover, .matrix-point:focus-visible, .matrix-point.is-selected { z-index: 2; background: var(--point-color); color: var(--on-point); box-shadow: 0 0 22px color-mix(in srgb, var(--point-color) 45%, transparent); scale: 1.1; }
   .matrix-point:focus-visible { outline: 2px solid var(--personal-accent-light); outline-offset: 3px; }
   .matrix-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 0 0 14px; color: var(--color-text-secondary); font-size: 0.66rem; }
