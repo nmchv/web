@@ -6,8 +6,23 @@ const { ui, profile } = Astro.props.content;
 const parts = profile.name.split(' ');
 const first = parts.slice(0, 2).join(' ');
 const last = parts.slice(2).join(' ');
+// Лепестки на первом экране: положение, размер, длительность, отрицательная задержка, снос по ветру.
+const petals = [
+  { x: 6, s: 12, t: 17, d: -2, sway: 60 },
+  { x: 16, s: 15, t: 21, d: -9, sway: -50 },
+  { x: 30, s: 10, t: 15, d: -5, sway: 80 },
+  { x: 43, s: 13, t: 19, d: -13, sway: -70 },
+  { x: 57, s: 16, t: 22, d: -7, sway: 40 },
+  { x: 66, s: 11, t: 16, d: -11, sway: -60 },
+  { x: 77, s: 14, t: 20, d: -3, sway: 70 },
+  { x: 88, s: 10, t: 18, d: -15, sway: -40 },
+  { x: 94, s: 12, t: 23, d: -8, sway: 50 },
+];
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="petals" aria-hidden="true">
+    {petals.map((p) => <i style={`--x:${p.x}%;--s:${p.s}px;--t:${p.t}s;--d:${p.d}s;--sway:${p.sway}px`}></i>)}
+  </div>
   <div class="container hero-grid">
     <div>
       <p class="eyebrow" data-reveal>{ui.heroEyebrow}</p>

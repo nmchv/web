@@ -35,7 +35,10 @@ const currentLanguage = languages.find((language) => language.code === ui.lang);
   <div class="container">
     <a class="brand" href={isAboutPage || isProjectsPage ? homePath : '#top'} aria-label={ui.homeLabel}>
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M4 20 L12 3 L20 20 M7.2 14.5 H16.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+        <g transform="translate(12 12) scale(0.43)" fill="currentColor">
+          {[0, 72, 144, 216, 288].map((a) => <path d="M0 0C-11-6-12-22-4-26Q0-23.5 4-26C12-22 11-6 0 0Z" transform={`rotate(${a})`} />)}
+        </g>
+        <circle cx="12" cy="12" r="2" fill="var(--color-background)" />
       </svg>
       <span class="brand-name">{profile.shortName}</span>
     </a>
