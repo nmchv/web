@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/korean.css';
 import type { SiteContent } from '../data';
+import Cursor from '../components/Cursor.astro';
 interface Props {
   content: SiteContent;
   skipTarget?: string;
@@ -50,6 +51,7 @@ const pagePath = Astro.url.pathname
   <body>
     <a class="skip-link" href={`#${skipTarget}`}>{ui.skipToContent}</a>
     <slot />
+    <Cursor />
     <script>
       // появление блоков при прокрутке
       const reveal = Array.from(document.querySelectorAll<HTMLElement>(

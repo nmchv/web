@@ -1,0 +1,360 @@
+diff --git a/src/components/Cursor.astro b/src/components/Cursor.astro
+new file mode 100644
+index 0000000..a03331c
+--- /dev/null
++++ b/src/components/Cursor.astro
+@@ -0,0 +1,334 @@
++---
++// Собственный курсор сайта. Подключён в Base.astro.
++//
++// Вид зависит от темы (data-theme на <html>), цвета берутся из CSS-переменных темы:
++//   dark   — светящаяся точка и «хвост»-кольцо; клик — вспышка с искрами;
++//   light  — тонкая точка и кольцо; клик — расходящаяся волна;
++//   korean — цветок азалии и золотое пунктирное кольцо; клик — облачко лепестков.
++// Над ссылками и кнопками кольцо увеличивается, при нажатии сжимается.
++// Включается только на устройствах с мышью (pointer: fine). При prefers-reduced-motion
++// кольцо не «догоняет» точку, а клик даёт одну короткую волну без частиц.
++---
++<div class="cursor" aria-hidden="true">
++  <div class="cursor-ring"></div>
++  <div class="cursor-dot">
++    <svg class="cursor-flower" viewBox="0 0 24 24" focusable="false">
++      {[0, 72, 144, 216, 288].map((angle) => <path d="M12 12c-2.8-1.7-3.2-5.4-1.3-7 .8-.7 1.8-.7 2.6 0 1.9 1.6 1.5 5.3-1.3 7Z" transform={`rotate(${angle} 12 12)`} />)}
++      <circle cx="12" cy="12" r="1.6" />
++    </svg>
++  </div>
++</div>
++
++<style is:global>
++  .cursor { display: none; }
++
++  @media (hover: hover) and (pointer: fine) {
++    html.has-cursor,
++    html.has-cursor * { cursor: none !important; }
++    /* в полях ввода оставляем обычную текстовую каретку */
++    html.has-cursor :is(input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio'], [type='range']), textarea, select, [contenteditable='true']) {
++      cursor: text !important;
++    }
++
++    html.has-cursor .cursor { display: block; }
++  }
++
++  .cursor {
++    position: fixed;
++    inset: 0;
++    z-index: 2147483000;
++    pointer-events: none;
++    contain: strict;
++  }
++
++  .cursor-dot,
++  .cursor-ring {
++    position: fixed;
++    top: 0;
++    left: 0;
++    pointer-events: none;
++    will-change: transform;
++    opacity: 0;
++    transition: opacity 0.25s ease;
++  }
++  .cursor.is-visible .cursor-dot,
++  .cursor.is-visible .cursor-ring { opacity: 1; }
++  .cursor.is-text .cursor-dot,
++  .cursor.is-text .cursor-ring { opacity: 0; }
++
++  /* --- точка --- */
++  .cursor-dot { width: 0; height: 0; }
++  .cursor-dot::before {
++    content: '';
++    position: absolute;
++    width: 8px;
++    height: 8px;
++    margin: -4px 0 0 -4px;
++    border-radius: 50%;
++    background: var(--color-accent-hover);
++    box-shadow: 0 0 12px 2px rgb(var(--accent-rgb) / 0.75), 0 0 28px 6px rgb(var(--glow-rgb) / 0.35);
++    transition: transform 0.2s var(--ease), background-color 0.3s ease;
++  }
++  .cursor.is-hover .cursor-dot::before { transform: scale(0.5); }
++  .cursor.is-down .cursor-dot::before { transform: scale(1.6); }
++
++  .cursor-flower {
++    position: absolute;
++    width: 22px;
++    height: 22px;
++    margin: -11px 0 0 -11px;
++    max-width: none;
++    display: none;
++    fill: var(--m-blush, #e0698f);
++    stroke: var(--m-ink, #3a2f26);
++    stroke-width: 0.6;
++    stroke-opacity: 0.55;
++    transition: transform 0.25s var(--ease);
++    animation: cursor-spin 9s linear infinite;
++  }
++  .cursor-flower circle { fill: var(--m-gold, #d9a21b); stroke: none; }
++
++  /* --- кольцо --- */
++  .cursor-ring { width: 0; height: 0; }
++  .cursor-ring::before {
++    content: '';
++    position: absolute;
++    width: 34px;
++    height: 34px;
++    margin: -17px 0 0 -17px;
++    border-radius: 50%;
++    border: 1.5px solid rgb(var(--accent-rgb) / 0.55);
++    transition: transform 0.3s var(--ease), border-color 0.3s ease, background-color 0.3s ease;
++  }
++  .cursor.is-hover .cursor-ring::before {
++    transform: scale(1.55);
++    border-color: rgb(var(--sheen-rgb) / 0.8);
++    background: rgb(var(--accent-rgb) / 0.08);
++  }
++  .cursor.is-down .cursor-ring::before { transform: scale(0.7); }
++  .cursor.is-hover.is-down .cursor-ring::before { transform: scale(1.2); }
++
++  /* --- светлая тема: строже, без свечения --- */
++  :root[data-theme='light'] .cursor-dot::before {
++    background: var(--color-text-primary);
++    box-shadow: none;
++    width: 6px; height: 6px; margin: -3px 0 0 -3px;
++  }
++  :root[data-theme='light'] .cursor-ring::before { border-color: rgb(var(--accent-rgb) / 0.45); }
++  :root[data-theme='light'] .cursor.is-hover .cursor-ring::before {
++    border-color: var(--color-accent);
++    background: rgb(var(--accent-rgb) / 0.07);
++  }
++
++  /* --- корейская тема: цветок и золотой пунктир --- */
++  :root[data-theme='korean'] .cursor-dot::before { display: none; }
++  :root[data-theme='korean'] .cursor-flower { display: block; }
++  :root[data-theme='korean'] .cursor.is-hover .cursor-flower { transform: scale(1.25); }
++  :root[data-theme='korean'] .cursor.is-down .cursor-flower { transform: scale(0.8); }
++  :root[data-theme='korean'] .cursor-ring::before {
++    width: 40px; height: 40px; margin: -20px 0 0 -20px;
++    border: 1.5px dashed rgb(var(--sheen-rgb) / 0.75);
++    animation: cursor-spin 14s linear infinite reverse;
++  }
++  :root[data-theme='korean'] .cursor.is-hover .cursor-ring::before {
++    border-color: rgb(var(--accent-rgb) / 0.7);
++    background: rgb(var(--sheen-rgb) / 0.1);
++  }
++
++  /* --- эффекты клика --- */
++  .cursor-fx {
++    position: fixed;
++    top: 0;
++    left: 0;
++    pointer-events: none;
++    will-change: transform, opacity;
++  }
++  .cursor-fx.wave {
++    width: 20px; height: 20px; margin: -10px 0 0 -10px;
++    border-radius: 50%;
++    border: 2px solid rgb(var(--accent-rgb) / 0.7);
++  }
++  :root[data-theme='dark'] .cursor-fx.wave { box-shadow: 0 0 16px rgb(var(--accent-rgb) / 0.5), inset 0 0 10px rgb(var(--sheen-rgb) / 0.35); }
++  :root[data-theme='korean'] .cursor-fx.wave { border-color: rgb(var(--sheen-rgb) / 0.8); border-style: dashed; }
++  .cursor-fx.spark {
++    width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
++    border-radius: 50%;
++    background: rgb(var(--sheen-rgb));
++    box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.9);
++  }
++  .cursor-fx.petal {
++    width: 10px; height: 14px; margin: -7px 0 0 -5px;
++    border-radius: 80% 0 80% 0;
++    background: var(--petal-a, #f2a3bb);
++    opacity: 0.95;
++  }
++  .cursor-fx.petal.alt { background: var(--petal-b, #fbd6e0); }
++  .cursor-fx.petal.gold { background: var(--m-gold, #d9a21b); width: 7px; height: 9px; margin: -4.5px 0 0 -3.5px; }
++
++  @keyframes cursor-spin { to { rotate: 360deg; } }
++
++  @media (prefers-reduced-motion: reduce) {
++    .cursor-flower,
++    :root[data-theme='korean'] .cursor-ring::before { animation: none; }
++  }
++</style>
++
++<script>
++  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
++  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
++  const root = document.documentElement;
++  const cursor = document.querySelector<HTMLElement>('.cursor');
++  const dot = cursor?.querySelector<HTMLElement>('.cursor-dot');
++  const ring = cursor?.querySelector<HTMLElement>('.cursor-ring');
++
++  const INTERACTIVE = 'a, button, summary, label, select, [role="button"], [role="tab"], [role="link"], [data-cursor="hover"], .natal-planet';
++  const TEXT = 'input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
++  const MAX_FX = 60; // не больше стольких частиц одновременно
++
++  if (cursor && dot && ring && 'animate' in HTMLElement.prototype) {
++    let x = -100, y = -100;     // положение мыши
++    let rx = -100, ry = -100;   // положение кольца (догоняет с задержкой)
++    let raf = 0;
++    let active = false;
++    let fxCount = 0;
++
++    const theme = () => root.getAttribute('data-theme') || 'dark';
++
++    const place = (el: HTMLElement, px: number, py: number) => {
++      el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
++    };
++
++    const tick = () => {
++      const k = reduced.matches ? 1 : 0.2;
++      rx += (x - rx) * k;
++      ry += (y - ry) * k;
++      place(ring, rx, ry);
++      if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) raf = requestAnimationFrame(tick);
++      else raf = 0;
++    };
++
++    const onMove = (e: PointerEvent) => {
++      if (e.pointerType !== 'mouse') return;
++      x = e.clientX;
++      y = e.clientY;
++      place(dot, x, y);
++      if (!cursor.classList.contains('is-visible')) {
++        rx = x; ry = y; place(ring, x, y);
++        cursor.classList.add('is-visible');
++      }
++      if (!raf) raf = requestAnimationFrame(tick);
++
++      const target = e.target as Element | null;
++      cursor.classList.toggle('is-hover', !!target?.closest?.(INTERACTIVE));
++      cursor.classList.toggle('is-text', !!target?.closest?.(TEXT));
++    };
++
++    // --- эффекты клика ---
++    const spawn = (cls: string, px: number, py: number, frames: Keyframe[], opts: KeyframeAnimationOptions) => {
++      if (fxCount >= MAX_FX) return;
++      const el = document.createElement('span');
++      el.className = `cursor-fx ${cls}`;
++      el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
++      cursor.appendChild(el);
++      fxCount++;
++      const anim = el.animate(frames, { fill: 'forwards', ...opts });
++      anim.onfinish = anim.oncancel = () => { el.remove(); fxCount--; };
++    };
++
++    const at = (px: number, py: number, extra = '') => `translate3d(${px}px, ${py}px, 0) ${extra}`;
++
++    const wave = (px: number, py: number, scale = 3.2, duration = 550) => {
++      spawn('wave', px, py, [
++        { transform: at(px, py, 'scale(0.4)'), opacity: 1 },
++        { transform: at(px, py, `scale(${scale})`), opacity: 0 },
++      ], { duration, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
++    };
++
++    const sparks = (px: number, py: number, n: number) => {
++      for (let i = 0; i < n; i++) {
++        const a = (Math.PI * 2 * i) / n + Math.random() * 0.5;
++        const d = 26 + Math.random() * 30;
++        const tx = px + Math.cos(a) * d;
++        const ty = py + Math.sin(a) * d;
++        spawn('spark', px, py, [
++          { transform: at(px, py, 'scale(1)'), opacity: 1 },
++          { transform: at(tx, ty, 'scale(0.2)'), opacity: 0 },
++        ], { duration: 450 + Math.random() * 250, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
++      }
++    };
++
++    const petals = (px: number, py: number, n: number) => {
++      for (let i = 0; i < n; i++) {
++        const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6;
++        const d = 30 + Math.random() * 45;
++        const mx = px + Math.cos(a) * d;
++        const my = py + Math.sin(a) * d;
++        const fall = 50 + Math.random() * 60;
++        const r0 = Math.random() * 360;
++        const r1 = r0 + (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 270);
++        const kind = i % 5 === 0 ? 'gold' : i % 2 ? 'alt' : '';
++        spawn(`petal ${kind}`, px, py, [
++          { transform: at(px, py, `rotate(${r0}deg) scale(0.4)`), opacity: 0 },
++          { transform: at(mx, my, `rotate(${(r0 + r1) / 2}deg) scale(1)`), opacity: 1, offset: 0.35 },
++          { transform: at(mx + (Math.random() - 0.5) * 30, my + fall, `rotate(${r1}deg) scale(0.8)`), opacity: 0 },
++        ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)' });
++      }
++    };
++
++    const burst = (px: number, py: number, big = false) => {
++      if (reduced.matches) { wave(px, py, 2.4, 400); return; }
++      const t = theme();
++      if (t === 'korean') { wave(px, py, 2.6, 700); petals(px, py, big ? 18 : 9); }
++      else if (t === 'light') { wave(px, py, 3.2); if (big) wave(px, py, 5, 800); }
++      else { wave(px, py, 3); sparks(px, py, big ? 14 : 8); }
++    };
++
++    const onDown = (e: PointerEvent) => {
++      if (e.pointerType !== 'mouse' || e.button !== 0) return;
++      cursor.classList.add('is-down');
++      const target = e.target as Element | null;
++      if (target?.closest?.(TEXT)) return;
++      // переключатель темы обрабатывает сам себя (см. nmchv:themechange)
++      if (target?.closest?.('[data-theme-toggle]')) return;
++      burst(e.clientX, e.clientY);
++    };
++    const onUp = () => cursor.classList.remove('is-down');
++
++    // при смене темы кнопкой — праздничный залп уже в новом стиле
++    const onTheme = () => {
++      if (!active || !cursor.classList.contains('is-visible')) return;
++      requestAnimationFrame(() => burst(x, y, true));
++    };
++
++    const onLeave = () => cursor.classList.remove('is-visible', 'is-down');
++
++    const enable = () => {
++      if (active) return;
++      active = true;
++      root.classList.add('has-cursor');
++      document.addEventListener('pointermove', onMove, { passive: true });
++      document.addEventListener('pointerdown', onDown, { passive: true });
++      document.addEventListener('pointerup', onUp, { passive: true });
++      document.documentElement.addEventListener('mouseleave', onLeave);
++      window.addEventListener('blur', onLeave);
++      window.addEventListener('nmchv:themechange', onTheme);
++    };
++
++    const disable = () => {
++      if (!active) return;
++      active = false;
++      root.classList.remove('has-cursor');
++      cursor.classList.remove('is-visible', 'is-hover', 'is-down', 'is-text');
++      document.removeEventListener('pointermove', onMove);
++      document.removeEventListener('pointerdown', onDown);
++      document.removeEventListener('pointerup', onUp);
++      document.documentElement.removeEventListener('mouseleave', onLeave);
++      window.removeEventListener('blur', onLeave);
++      window.removeEventListener('nmchv:themechange', onTheme);
++    };
++
++    const sync = () => (fine.matches ? enable() : disable());
++    sync();
++    fine.addEventListener?.('change', sync);
++  }
++</script>
+diff --git a/src/layouts/Base.astro b/src/layouts/Base.astro
+index 3ea5e25..fd161d2 100644
+--- a/src/layouts/Base.astro
++++ b/src/layouts/Base.astro
+@@ -2,6 +2,7 @@
+ import '../styles/global.css';
+ import '../styles/korean.css';
+ import type { SiteContent } from '../data';
++import Cursor from '../components/Cursor.astro';
+ interface Props {
+   content: SiteContent;
+   skipTarget?: string;
+@@ -50,6 +51,7 @@ const pagePath = Astro.url.pathname
+   <body>
+     <a class="skip-link" href={`#${skipTarget}`}>{ui.skipToContent}</a>
+     <slot />
++    <Cursor />
+     <script>
+       // появление блоков при прокрутке
+       const reveal = Array.from(document.querySelectorAll<HTMLElement>(
