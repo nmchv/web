@@ -43,7 +43,7 @@ export const projects: Project[] = [
     title: 'Тесты для учеников',
     description: 'Сервис с тестами для учеников, который помогает проверить знания и закрепить пройденный учебный материал.',
     category: 'Образование / Education',
-    url: 'https://www.test.nmchv.ru',
+    url: 'https://www.forms.nmchv.ru',
     status: 'live',
     art: 'test',
     featured: true,
