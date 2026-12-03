@@ -36,6 +36,7 @@
 
   var root = document.documentElement;
   var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   function readCookie() {
     var m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=(light|dark|korean)'));
@@ -98,14 +99,28 @@
   }
 
   var animTimer;
+  var transition = null;
   function set(theme, animate) {
     if (!valid(theme)) return;
-    if (animate) {
+    save(theme);
+    var calm = reduceMotion && reduceMotion.matches;
+    // Плавная смена: браузер делает снимок старой темы и растворяет его поверх новой
+    // на видеокарте — без пересчёта переходов у каждого элемента страницы.
+    if (animate && !calm && typeof document.startViewTransition === 'function') {
+      if (transition) { try { transition.skipTransition(); } catch (e) { /* уже завершён */ } }
+      try {
+        var vt = document.startViewTransition(function () { apply(theme); });
+        transition = vt;
+        vt.finished.then(function () { if (transition === vt) transition = null; }, function () { if (transition === vt) transition = null; });
+        return;
+      } catch (e) { transition = null; /* старый движок — ниже обычный путь */ }
+    }
+    // Запасной вариант для браузеров без View Transitions: короткие CSS-переходы цветов.
+    if (animate && !calm) {
       root.classList.add('theme-anim');
       clearTimeout(animTimer);
       animTimer = setTimeout(function () { root.classList.remove('theme-anim'); }, 400);
     }
-    save(theme);
     apply(theme);
   }
 

@@ -50,7 +50,8 @@ const ray = (s: number) => {
         width={W}
         height={H}
         alt=""
-        loading="lazy"
+        loading="eager"
+        fetchpriority="high"
         decoding="async"
       />
     </picture>
@@ -142,6 +143,7 @@ const ray = (s: number) => {
 
     const pointer = { x: -9999, y: -9999, active: false, glow: 0 };
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    let lastTiltX = '0.000', lastTiltY = '0.000';
     let petalTimer = 0.6;
     let meteorTimer = 3;
 
@@ -160,12 +162,14 @@ const ray = (s: number) => {
     let scale = 1;
     const resize = () => {
       const rect = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // выше 1.5 разницы на глаз нет, а работы вдвое больше
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w) canvas.width = w;   // переназначение размера очищает и пересоздаёт холст — только при реальном изменении
+      if (canvas.height !== h) canvas.height = h;
       scale = canvas.width / W;
     };
-    new ResizeObserver(resize).observe(stage);
+    new ResizeObserver(() => { resize(); stageRect = null; }).observe(stage);
     resize();
 
     // ---------- рисование ----------
@@ -332,13 +336,24 @@ const ray = (s: number) => {
       pointer.glow += ((pointer.active ? 1 : 0) - pointer.glow) * Math.min(1, dt * 4);
       tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 5);
       tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 5);
-      stage.style.setProperty('--tilt-x', tilt.x.toFixed(4));
-      stage.style.setProperty('--tilt-y', tilt.y.toFixed(4));
+      // наклон пишем в стиль, только когда он заметно изменился: иначе браузер
+      // каждый кадр пересчитывает стили и перекомпоновывает слой с маской
+      const tx = tilt.x.toFixed(3), ty = tilt.y.toFixed(3);
+      if (tx !== lastTiltX || ty !== lastTiltY) {
+        lastTiltX = tx; lastTiltY = ty;
+        stage.style.setProperty('--tilt-x', tx);
+        stage.style.setProperty('--tilt-y', ty);
+      }
     };
 
     // ---------- указатель ----------
+    // размеры сцены кэшируются: getBoundingClientRect на каждое движение мыши заставляет браузер пересчитывать раскладку
+    let stageRect: DOMRect | null = null;
+    const invalidateRect = () => { stageRect = null; };
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
     const toScene = (e: PointerEvent | MouseEvent) => {
-      const r = stage.getBoundingClientRect();
+      const r = stageRect ?? (stageRect = stage.getBoundingClientRect());
       return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H, nx: (e.clientX - r.left) / r.width - 0.5, ny: (e.clientY - r.top) / r.height - 0.5 };
     };
     root.addEventListener('pointermove', (e) => {
@@ -369,9 +384,11 @@ const ray = (s: number) => {
       return !t || t === 'dark';
     };
     const shouldRun = () => visible && isDark() && document.visibilityState === 'visible' && !reduced.matches;
+    // CSS-мерцание звёзд и луны (SVG-слой) ставим на паузу вместе с холстом
+    const syncPaused = () => root.classList.toggle('is-paused', !shouldRun());
     const frame = (now: number) => {
       raf = 0;
-      if (!shouldRun()) return;
+      if (!shouldRun()) { syncPaused(); return; }
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
       step(dt, now / 1000);
@@ -379,6 +396,7 @@ const ray = (s: number) => {
       raf = requestAnimationFrame(frame);
     };
     function kick() {
+      syncPaused();
       if (!raf && shouldRun()) { last = 0; raf = requestAnimationFrame(frame); }
     }
     const renderStatic = () => { if (isDark()) { resize(); draw(0); } };

@@ -3,6 +3,9 @@ import '../styles/global.css';
 import '../styles/korean.css';
 import type { SiteContent } from '../data';
 import Cursor from '../components/Cursor.astro';
+// основной шрифт подгружается заранее, чтобы текст не «прыгал» при смене шрифта
+import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 interface Props {
   content: SiteContent;
   skipTarget?: string;
@@ -12,6 +15,9 @@ const { content } = Astro.props;
 const { ui } = content;
 const { skipTarget = 'projects', pageTitle = ui.siteTitle } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// для языков с кириллицей нужен кириллический набор, для остальных латинских — латинский;
+// корейский, китайский и японский берут системные шрифты для своих символов
+const preloadFont = ui.lang === 'ru' ? manropeCyrillic : ['ko', 'zh', 'ja'].includes(ui.lang) ? null : manropeLatin;
 const pagePath = Astro.url.pathname
   .replace(/^\/(en|fr|es|ko|zh|ja|de|sv)(?=\/)/, '')
   .replace(/\/+$/, '');
@@ -27,6 +33,7 @@ const pagePath = Astro.url.pathname
     <meta name="yandex-verification" content="1317636d998bd589" />
     <meta name="color-scheme" content="dark light" />
     <script is:inline src="/theme.js"></script>
+    {preloadFont && <link rel="preload" href={preloadFont} as="font" type="font/woff2" crossorigin />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="ru" href={new URL(pagePath || '/', Astro.site)} />
     <link rel="alternate" hreflang="en" href={new URL(`/en${pagePath || '/'}`, Astro.site)} />
@@ -46,7 +53,8 @@ const pagePath = Astro.url.pathname
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <script src="https://admin.nmchv.ru/maintenance.js" data-service="web"></script>
+    <!-- data-hide="cached": страница не прячется на время проверки обслуживания (кроме случая, когда сайт уже был закрыт) -->
+    <script is:inline src="https://admin.nmchv.ru/maintenance.js" data-service="web" data-hide="cached"></script>
   </head>
   <body>
     <a class="skip-link" href={`#${skipTarget}`}>{ui.skipToContent}</a>
@@ -79,15 +87,26 @@ const pagePath = Astro.url.pathname
         if (image.complete && image.naturalWidth > 0) markLoaded();
       }
 
+      // бесконечные анимации (картины, орбиты, лепестки) ставим на паузу, пока блок за пределами экрана
+      const looping = document.querySelectorAll<HTMLElement>('.hero, .project-map, .natal-chart, [data-pause-offscreen]');
+      if ('IntersectionObserver' in window && looping.length) {
+        const pauser = new IntersectionObserver((entries) => {
+          for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
+        }, { rootMargin: '120px 0px' });
+        looping.forEach((el) => pauser.observe(el));
+      }
+
       // тонкая граница у шапки после прокрутки
       const header = document.getElementById('site-header');
+      let isScrolled: boolean | null = null;
       const onScroll = () => {
         const currentScrollY = window.scrollY;
         if (currentScrollY !== previousScrollY) {
           scrollDirection = currentScrollY > previousScrollY ? 'down' : 'up';
           previousScrollY = currentScrollY;
         }
-        header?.classList.toggle('is-scrolled', currentScrollY > 8);
+        const scrolled = currentScrollY > 8;
+        if (scrolled !== isScrolled) { isScrolled = scrolled; header?.classList.toggle('is-scrolled', scrolled); }
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });

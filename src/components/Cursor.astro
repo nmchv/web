@@ -198,12 +198,20 @@
       el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
     };
 
+    // Позиция пишется в DOM один раз за кадр, а не на каждое событие мыши
+    // (игровые мыши шлют до 1000 событий в секунду).
+    let dotX = NaN, dotY = NaN;
+    let lastTarget: Element | null = null;
+    let hover = false, text = false;
+
     const tick = () => {
       const k = reduced.matches ? 1 : 0.2;
+      if (x !== dotX || y !== dotY) { dotX = x; dotY = y; place(dot, x, y); }
       rx += (x - rx) * k;
       ry += (y - ry) * k;
+      if (Math.abs(x - rx) < 0.1 && Math.abs(y - ry) < 0.1) { rx = x; ry = y; }
       place(ring, rx, ry);
-      if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) raf = requestAnimationFrame(tick);
+      if (rx !== x || ry !== y) raf = requestAnimationFrame(tick);
       else raf = 0;
     };
 
@@ -211,16 +219,21 @@
       if (e.pointerType !== 'mouse') return;
       x = e.clientX;
       y = e.clientY;
-      place(dot, x, y);
       if (!cursor.classList.contains('is-visible')) {
-        rx = x; ry = y; place(ring, x, y);
+        rx = x; ry = y;
         cursor.classList.add('is-visible');
       }
       if (!raf) raf = requestAnimationFrame(tick);
 
+      // поиск ссылки/поля — только когда курсор перешёл на другой элемент
       const target = e.target as Element | null;
-      cursor.classList.toggle('is-hover', !!target?.closest?.(INTERACTIVE));
-      cursor.classList.toggle('is-text', !!target?.closest?.(TEXT));
+      if (target !== lastTarget) {
+        lastTarget = target;
+        const h = !!target?.closest?.(INTERACTIVE);
+        const t = !!target?.closest?.(TEXT);
+        if (h !== hover) { hover = h; cursor.classList.toggle('is-hover', h); }
+        if (t !== text) { text = t; cursor.classList.toggle('is-text', t); }
+      }
     };
 
     // --- эффекты клика ---
@@ -319,6 +332,7 @@
       active = false;
       root.classList.remove('has-cursor');
       cursor.classList.remove('is-visible', 'is-hover', 'is-down', 'is-text');
+      hover = false; text = false; lastTarget = null;
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerup', onUp);
