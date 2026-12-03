@@ -1,5 +1,6 @@
 ---
 import HeroArt from './HeroArt.astro';
+import HeroNight from './HeroNight.astro';
 import type { SiteContent } from '../data';
 interface Props { content: SiteContent }
 const { ui, profile } = Astro.props.content;
@@ -36,7 +37,8 @@ const petals = [
       </ul>
       <p class="lead" data-reveal style="--d:240ms">{profile.lead}</p>
     </div>
-    <div data-reveal style="--d:200ms">
+    <div class="hero-visual" data-reveal style="--d:200ms">
+      <HeroNight />
       <HeroArt schoolLabel={ui.schoolLabel} schoolCaption={ui.schoolCaption} />
       <p class="coords" aria-hidden="true">N 47°21′ · E 39°75′</p>
     </div>

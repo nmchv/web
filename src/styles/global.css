@@ -346,6 +346,76 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   .coords { text-align: left; }
 }
 
+/* ---------- Ночная картина первого экрана (только тёмная тема) ----------
+   Разметка и анимация — src/components/HeroNight.astro.
+   В светлой и корейской темах остаются их рисунки, ночная картина скрыта. */
+.night-art { display: none; }
+:root:not([data-theme='light']):not([data-theme='korean']) .hero-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(16px, 2vw, 32px); }
+:root:not([data-theme='light']):not([data-theme='korean']) .hero-visual .hero-art,
+:root:not([data-theme='light']):not([data-theme='korean']) .hero-visual .coords { display: none; }
+:root:not([data-theme='light']):not([data-theme='korean']) .night-art { display: block; }
+.night-art {
+  /* картина выходит за правый край контейнера — до края окна */
+  --bleed: max(var(--gutter), (100vw - var(--max)) / 2);
+  position: relative;
+  width: calc(100% + var(--bleed) + 4vw);
+  margin-left: -4vw;
+  margin-right: calc(var(--bleed) * -1);
+  perspective: 1400px;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+.night-stage {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  transform: rotateY(calc(var(--tilt-x) * 7deg)) rotateX(calc(var(--tilt-y) * -6deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* края картины растворяются в фоне страницы */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgb(0 0 0 / 0.55) 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgb(0 0 0 / 0.55) 80%, transparent 100%);
+}
+.night-picture, .night-picture img, .night-fx, .night-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+.night-picture img { object-fit: cover; }
+/* световые слои лежат точно поверх рисунка: звёзды мерцают на своих местах */
+.night-fx, .night-canvas { pointer-events: none; }
+.night-fx { overflow: visible; mix-blend-mode: screen; }
+.night-fx .nf-moon { transform-box: fill-box; transform-origin: center; }
+.night-fx .nf-star path { fill: #f4f6ff; }
+.night-fx .nf-star, .night-fx .nf-planet { transform-box: fill-box; transform-origin: center; opacity: 0.35; }
+.js .night-fx .nf-moon { animation: night-moon 7s ease-in-out infinite; }
+.js .night-fx .nf-star { animation: night-twinkle 4.2s ease-in-out var(--d, 0s) infinite; }
+.js .night-fx .nf-planet { animation: night-planet 5.5s ease-in-out var(--d, 0s) infinite; }
+@keyframes night-moon {
+  0%, 100% { opacity: 0.55; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+@keyframes night-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.7) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.12) rotate(8deg); }
+  60% { opacity: 0.7; transform: scale(0.95) rotate(4deg); }
+}
+@keyframes night-planet {
+  0%, 100% { opacity: 0.2; transform: scale(0.85); }
+  50% { opacity: 0.75; transform: scale(1.1); }
+}
+
+@media (max-width: 860px) {
+  :root:not([data-theme='light']):not([data-theme='korean']) .hero-grid { grid-template-columns: 1fr; }
+  :root:not([data-theme='light']):not([data-theme='korean']) .hero-visual { order: -1; }
+  .night-art { margin-left: 0; width: calc(100% + var(--gutter) * 2); margin-inline: calc(var(--gutter) * -1); cursor: default; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-stage { transform: none !important; }
+  .js .night-fx * { animation: none !important; }
+}
+
 /* ---------- Sections ---------- */
 .section { padding-block: clamp(64px, 11vw, 128px); border-top: 1px solid var(--color-border); }
 .section-head { margin-bottom: clamp(32px, 5vw, 56px); max-width: 40em; }

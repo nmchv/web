@@ -1,0 +1,395 @@
+---
+// Картина первого экрана для тёмной темы: ночная сцена (public/images/night-*.{avif,webp})
+// и живой слой поверх неё. Вся анимация привязана к нарисованному:
+//  • две кометы летят по нарисованной орбите и «прячутся» за горой, юношей и пагодой;
+//  • звёзды и планеты мерцают на своих местах;
+//  • хризантема роняет лепестки, их уносит ветром;
+//  • по небу, куда смотрит юноша, иногда пролетает падающая звезда;
+//  • сцена слегка наклоняется за курсором, курсор подсвечивает её и разгоняет звёздную пыль;
+//  • щелчок или касание рассыпает искры, а у цветка — лепестки.
+// Координаты ниже в системе исходного рисунка 1672×941.
+// Блок показывается только в тёмной теме (см. .night-art в global.css и korean.css).
+const W = 1672;
+const H = 941;
+// Нарисованная орбита (сплайн по точкам линии на картинке)
+const orbit =
+  'M957 271C1034 249 1093 208 1150 193C1207 178 1261 181 1300 181C1339 181 1365 185 1385 192C1405 199 1417 212 1420 224C1423 236 1419 250 1404 266C1389 282 1359 302 1330 320C1301 338 1268 354 1230 372C1192 390 1142 404 1100 428C1058 452 1017 483 975 515C933 547 896 598 850 621C804 644 758 644 700 651C642 658 548 660 500 662C452 664 452 663 410 662C368 661 293 660 250 655C207 650 174 644 150 634C126 624 111 607 108 595C105 583 120 571 130 560C140 549 148 544 170 530C192 516 218 499 260 477C302 455 352 421 424 396C496 371 601 346 690 325C779 304 880 293 957 271Z';
+// Звёзды-«крестики» на картинке: x, y, размер луча, задержка мерцания (с)
+const stars: [number, number, number, number][] = [
+  [815, 150, 70, 0],
+  [322, 265, 34, 1.3],
+  [1275, 207, 22, 2.1],
+  [595, 58, 14, 0.7],
+  [680, 703, 22, 2.8],
+  [137, 508, 10, 1.9],
+  [848, 247, 8, 3.4],
+  [612, 363, 7, 0.4],
+];
+// Планеты: x, y, радиус свечения, задержка
+const planets: [number, number, number, number][] = [
+  [1201, 93, 34, 0],
+  [288, 401, 26, 1.6],
+  [478, 816, 22, 3.1],
+  [250, 656, 16, 0.9],
+  [957, 272, 12, 2.4],
+  [424, 396, 10, 1.2],
+];
+const ray = (s: number) => {
+  const w = s * 0.09;
+  return `M0 ${-s}C${w} ${-w} ${w} ${-w} ${s} 0C${w} ${w} ${w} ${w} 0 ${s}C${-w} ${w} ${-w} ${w} ${-s} 0C${-w} ${-w} ${-w} ${-w} 0 ${-s}Z`;
+};
+---
+<div class="night-art" aria-hidden="true" data-night-art>
+  <div class="night-stage" data-night-stage>
+    <picture class="night-picture">
+      <source type="image/avif" srcset="/images/night-960.avif 960w, /images/night-1672.avif 1672w" sizes="(max-width: 860px) 100vw, 720px" />
+      <img
+        src="/images/night-1672.webp"
+        srcset="/images/night-960.webp 960w, /images/night-1672.webp 1672w"
+        sizes="(max-width: 860px) 100vw, 720px"
+        width={W}
+        height={H}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+
+    <svg class="night-fx" viewBox={`0 0 ${W} ${H}`} focusable="false">
+      <defs>
+        <radialGradient id="night-glow">
+          <stop offset="0" stop-color="#c9d4ff" stop-opacity="0.9" />
+          <stop offset="0.35" stop-color="#7d8dff" stop-opacity="0.35" />
+          <stop offset="1" stop-color="#4d5cff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="night-moon">
+          <stop offset="0.55" stop-color="#6f7cff" stop-opacity="0" />
+          <stop offset="0.72" stop-color="#8e9bff" stop-opacity="0.22" />
+          <stop offset="1" stop-color="#4d5cff" stop-opacity="0" />
+        </radialGradient>
+        <path id="night-orbit" d={orbit} />
+      </defs>
+      <!-- дыхание лунного ореола -->
+      <circle class="nf-moon" cx="1020" cy="232" r="215" fill="url(#night-moon)" />
+      {planets.map(([x, y, r, d]) => (
+        <circle class="nf-planet" cx={x} cy={y} r={r} fill="url(#night-glow)" style={`--d:${d}s`} />
+      ))}
+      {stars.map(([x, y, s, d]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <g class="nf-star" style={`--d:${d}s`}>
+            <circle r={s * 0.55} fill="url(#night-glow)" />
+            <path d={ray(s)} />
+          </g>
+        </g>
+      ))}
+    </svg>
+
+    <canvas class="night-canvas" data-night-canvas></canvas>
+  </div>
+</div>
+
+<script>
+  // Живой слой. Работает только пока блок виден, вкладка активна и включена тёмная тема.
+  const W = 1672;
+  const H = 941;
+
+  const root = document.querySelector<HTMLElement>('[data-night-art]');
+  const stage = root?.querySelector<HTMLElement>('[data-night-stage]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-night-canvas]');
+  const orbitPath = root?.querySelector<SVGPathElement>('#night-orbit');
+  const ctx = canvas?.getContext('2d');
+
+  if (root && stage && canvas && orbitPath && ctx) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+    // ---------- орбита: точки по длине ----------
+    const ORBIT_N = 720;
+    const orbitPts: { x: number; y: number }[] = [];
+    const total = orbitPath.getTotalLength();
+    for (let i = 0; i < ORBIT_N; i++) {
+      const p = orbitPath.getPointAtLength((i / ORBIT_N) * total);
+      orbitPts.push({ x: p.x, y: p.y });
+    }
+    // насколько точка орбиты видна: задняя часть уходит за гору, юношу и луну,
+    // передняя — за ворота и ноги юноши (там линия на рисунке тоже скрыта)
+    const visibility = (x: number, y: number) => {
+      if (x > 440 && x < 950 && y < 420) return 0.18;            // за сценой
+      if (x > 840 && x < 1110 && y > 425 && y < 630) return 0.25; // за воротами
+      return 1;
+    };
+
+    // ---------- состояние ----------
+    type Comet = { t: number; speed: number; size: number };
+    type Petal = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; s: number; life: number; max: number; ph: number };
+    type Dust = { x: number; y: number; vx: number; vy: number; r: number; ph: number; ox: number; oy: number };
+    type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number };
+    type Meteor = { x: number; y: number; vx: number; vy: number; life: number; max: number };
+
+    const comets: Comet[] = [
+      { t: 0.02, speed: 1 / 16, size: 4.2 },
+      { t: 0.55, speed: 1 / 27, size: 3 },
+    ];
+    const petals: Petal[] = [];
+    const sparks: Spark[] = [];
+    let meteor: Meteor | null = null;
+    const dust: Dust[] = Array.from({ length: 46 }, () => ({
+      x: rand(80, W - 80), y: rand(60, H - 60),
+      vx: rand(-4, 4), vy: rand(-10, -3),
+      r: rand(0.7, 2), ph: rand(0, Math.PI * 2), ox: 0, oy: 0,
+    }));
+
+    const pointer = { x: -9999, y: -9999, active: false, glow: 0 };
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    let petalTimer = 0.6;
+    let meteorTimer = 3;
+
+    const spawnPetal = (x = rand(1090, 1250), y = rand(540, 600), burst = false) => {
+      petals.push({
+        x, y,
+        vx: burst ? rand(-60, 90) : rand(35, 75),
+        vy: burst ? rand(-70, 10) : rand(-8, 14),
+        rot: rand(0, Math.PI * 2), vr: rand(-1.6, 1.6),
+        s: rand(10, 17), life: 0, max: rand(6, 10), ph: rand(0, Math.PI * 2),
+      });
+      if (petals.length > 40) petals.shift();
+    };
+
+    // ---------- размеры холста ----------
+    let scale = 1;
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      scale = canvas.width / W;
+    };
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    // ---------- рисование ----------
+    const drawPetal = (p: Petal, alpha: number) => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, 0.5 + 0.5 * Math.abs(Math.sin(p.ph + p.life * 2.2))); // переворачивается в полёте
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(-p.s, 0);
+      ctx.quadraticCurveTo(0, -p.s * 0.55, p.s, 0);
+      ctx.quadraticCurveTo(0, p.s * 0.45, -p.s, 0);
+      ctx.fillStyle = '#eef0fb';
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const draw = (time: number) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // подсветка под курсором
+      if (pointer.glow > 0.01) {
+        const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 230);
+        g.addColorStop(0, `rgba(120,140,255,${0.16 * pointer.glow})`);
+        g.addColorStop(1, 'rgba(120,140,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(pointer.x - 230, pointer.y - 230, 460, 460);
+      }
+
+      // звёздная пыль
+      for (const d of dust) {
+        const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(time * 1.3 + d.ph));
+        ctx.globalAlpha = a;
+        ctx.fillStyle = '#c8d2ff';
+        ctx.beginPath();
+        ctx.arc(d.x + d.ox, d.y + d.oy, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // кометы на орбите
+      for (const c of comets) {
+        const head = c.t * ORBIT_N;
+        const TAIL = 70;
+        for (let k = TAIL; k >= 0; k--) {
+          const idx = Math.floor((head - k * 1.15 + ORBIT_N * 4) % ORBIT_N);
+          const p = orbitPts[idx];
+          const fade = 1 - k / TAIL;
+          const vis = visibility(p.x, p.y);
+          ctx.globalAlpha = fade * fade * 0.85 * vis;
+          ctx.fillStyle = k < 3 ? '#ffffff' : '#8f9dff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, c.size * (0.35 + 0.65 * fade), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const p = orbitPts[Math.floor(head) % ORBIT_N];
+        const vis = visibility(p.x, p.y);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, c.size * 9);
+        g.addColorStop(0, `rgba(235,240,255,${0.95 * vis})`);
+        g.addColorStop(0.25, `rgba(150,165,255,${0.4 * vis})`);
+        g.addColorStop(1, 'rgba(110,120,255,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, c.size * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // падающая звезда
+      if (meteor) {
+        const m = meteor;
+        const k = m.life / m.max;
+        const a = Math.sin(Math.PI * k);
+        const len = 0.12;
+        const grad = ctx.createLinearGradient(m.x - m.vx * len, m.y - m.vy * len, m.x, m.y);
+        grad.addColorStop(0, 'rgba(160,175,255,0)');
+        grad.addColorStop(1, `rgba(255,255,255,${0.9 * a})`);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x - m.vx * len, m.y - m.vy * len);
+        ctx.lineTo(m.x, m.y);
+        ctx.stroke();
+      }
+
+      // искры от щелчка
+      for (const s of sparks) {
+        const k = 1 - s.life / s.max;
+        ctx.globalAlpha = k;
+        ctx.fillStyle = '#dfe5ff';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 1.2 + 2.4 * k, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // лепестки рисуются обычным смешиванием: они «настоящие», а не свет
+      ctx.globalCompositeOperation = 'source-over';
+      for (const p of petals) {
+        const k = p.life / p.max;
+        const alpha = Math.min(1, p.life * 2) * (1 - k) * 0.85;
+        drawPetal(p, alpha);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // ---------- шаг симуляции ----------
+    const step = (dt: number, time: number) => {
+      for (const c of comets) c.t = (c.t + c.speed * dt) % 1;
+
+      petalTimer -= dt;
+      if (petalTimer <= 0) { spawnPetal(); petalTimer = rand(1.1, 2.2); }
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.life += dt;
+        p.vx += (40 - p.vx) * 0.25 * dt;              // ветер несёт вправо
+        p.vy += (12 - p.vy) * 0.6 * dt;               // медленно опускаются
+        p.x += (p.vx + Math.sin(time * 1.7 + p.ph) * 18) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.life > p.max || p.x > W + 40 || p.y > H + 40) petals.splice(i, 1);
+      }
+
+      for (const d of dust) {
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        if (d.y < 20) { d.y = H - 20; d.x = rand(80, W - 80); }
+        if (d.x < 20) d.x = W - 20; else if (d.x > W - 20) d.x = 20;
+        // курсор разгоняет пыль
+        let tx = 0, ty = 0;
+        if (pointer.active) {
+          const dx = d.x - pointer.x, dy = d.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170 && dist > 0.1) {
+            const f = (1 - dist / 170) * 60;
+            tx = (dx / dist) * f; ty = (dy / dist) * f;
+          }
+        }
+        d.ox += (tx - d.ox) * Math.min(1, dt * 6);
+        d.oy += (ty - d.oy) * Math.min(1, dt * 6);
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life += dt;
+        s.vx *= 1 - 2.2 * dt; s.vy = s.vy * (1 - 2.2 * dt) + 40 * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        if (s.life > s.max) sparks.splice(i, 1);
+      }
+
+      meteorTimer -= dt;
+      if (!meteor && meteorTimer <= 0) {
+        meteor = { x: rand(160, 700), y: rand(20, 120), vx: rand(650, 900), vy: rand(160, 260), life: 0, max: rand(0.9, 1.3) };
+        meteorTimer = rand(6, 11);
+      }
+      if (meteor) {
+        meteor.life += dt; meteor.x += meteor.vx * dt; meteor.y += meteor.vy * dt;
+        if (meteor.life > meteor.max) meteor = null;
+      }
+
+      pointer.glow += ((pointer.active ? 1 : 0) - pointer.glow) * Math.min(1, dt * 4);
+      tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 5);
+      tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 5);
+      stage.style.setProperty('--tilt-x', tilt.x.toFixed(4));
+      stage.style.setProperty('--tilt-y', tilt.y.toFixed(4));
+    };
+
+    // ---------- указатель ----------
+    const toScene = (e: PointerEvent | MouseEvent) => {
+      const r = stage.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H, nx: (e.clientX - r.left) / r.width - 0.5, ny: (e.clientY - r.top) / r.height - 0.5 };
+    };
+    root.addEventListener('pointermove', (e) => {
+      const p = toScene(e);
+      pointer.x = p.x; pointer.y = p.y; pointer.active = true;
+      if (finePointer.matches) { tilt.tx = p.nx; tilt.ty = p.ny; }
+      kick();
+    });
+    root.addEventListener('pointerleave', () => { pointer.active = false; tilt.tx = 0; tilt.ty = 0; });
+    root.addEventListener('click', (e) => {
+      const p = toScene(e);
+      for (let i = 0; i < 18; i++) {
+        const a = rand(0, Math.PI * 2), v = rand(60, 260);
+        sparks.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: rand(0.6, 1.2) });
+      }
+      const nearFlower = Math.hypot(p.x - 1165, p.y - 570) < 190;
+      for (let i = 0; i < (nearFlower ? 9 : 3); i++) spawnPetal(p.x + rand(-20, 20), p.y + rand(-20, 20), true);
+      comets[0].t = (comets[0].t + 0.004) % 1;
+      kick();
+    });
+
+    // ---------- цикл: только когда нужен ----------
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+    const isDark = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      return !t || t === 'dark';
+    };
+    const shouldRun = () => visible && isDark() && document.visibilityState === 'visible' && !reduced.matches;
+    const frame = (now: number) => {
+      raf = 0;
+      if (!shouldRun()) return;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      step(dt, now / 1000);
+      draw(now / 1000);
+      raf = requestAnimationFrame(frame);
+    };
+    function kick() {
+      if (!raf && shouldRun()) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    const renderStatic = () => { if (isDark()) { resize(); draw(0); } };
+
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      kick();
+    }).observe(root);
+    document.addEventListener('visibilitychange', kick);
+    window.addEventListener('nmchv:themechange', () => { requestAnimationFrame(() => { resize(); reduced.matches ? renderStatic() : kick(); }); });
+    reduced.addEventListener?.('change', () => (reduced.matches ? renderStatic() : kick()));
+    if (reduced.matches) renderStatic();
+  }
+</script>
