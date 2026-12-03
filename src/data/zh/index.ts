@@ -44,6 +44,26 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
     description: '通过练习题和主题复习来准备考试的在线工具。',
     category: '教育 / Education',
   },
+  terra_incognita: {
+    title: 'TERRA Incognita 教育游戏',
+    description: '在浏览器游戏中探索新世界，并运用学校地理知识。',
+    category: '地理 / Geography',
+  },
+  appointment: {
+    title: '课程预约',
+    description: '选择科目、查看时间安排，并在一个平台上预约课程。',
+    category: '教育 / Education',
+  },
+  avatar: {
+    title: 'NMCHV 头像',
+    description: '自定义在 NMCHV 生态系统服务中使用的个人头像。',
+    category: '个人资料 / Profile',
+  },
+  tutor: {
+    title: '辅导学习空间',
+    description: '为学生和教师管理学习路径、任务、目标与反馈。',
+    category: '教育 / Education',
+  },
 };
 
 export const content: SiteContent = {

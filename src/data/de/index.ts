@@ -51,6 +51,26 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
       'Ein Online-Werkzeug zur Prüfungsvorbereitung mit Übungsaufgaben und Themenwiederholung.',
     category: 'Bildung / Education',
   },
+  terra_incognita: {
+    title: 'Lernspiel TERRA Incognita',
+    description: 'Erkunde eine neue Welt und wende Schulgeografie in einem browserbasierten Lernspiel an.',
+    category: 'Geografie / Geography',
+  },
+  appointment: {
+    title: 'Unterricht buchen',
+    description: 'Thema auswählen, den Stundenplan ansehen und Unterricht auf einer Plattform buchen.',
+    category: 'Bildung / Education',
+  },
+  avatar: {
+    title: 'NMCHV Avatar',
+    description: 'Gestalte den persönlichen Avatar, der in der NMCHV-Ökosystem verwendet wird.',
+    category: 'Profil / Profile',
+  },
+  tutor: {
+    title: 'Lernbereich für Tutoring',
+    description: 'Lernwege, Aufgaben, Ziele und Feedback für Lernende und Lehrkräfte.',
+    category: 'Bildung / Education',
+  },
 };
 
 export const content: SiteContent = {

@@ -50,6 +50,26 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
       'Een online tool voor examenvoorbereiding door middel van oefenvragen en onderwerpenherhaling.',
     category: 'Onderwijs',
   },
+  terra_incognita: {
+    title: 'Educatief spel TERRA Incognita',
+    description: 'Verken een nieuwe wereld en pas schoolaardrijkskunde toe in een browsergame.',
+    category: 'Aardrijkskunde',
+  },
+  appointment: {
+    title: 'Les boeken',
+    description: 'Kies een onderwerp, bekijk het rooster en boek een les op één platform.',
+    category: 'Onderwijs',
+  },
+  avatar: {
+    title: 'NMCHV-avatar',
+    description: 'Personaliseer de avatar die in de NMCHV-ecosysteemdiensten wordt gebruikt.',
+    category: 'Profiel',
+  },
+  tutor: {
+    title: 'Tutorwerkruimte',
+    description: 'Leertrajecten, opdrachten, doelen en feedback voor leerlingen en docenten.',
+    category: 'Onderwijs',
+  },
 };
 
 export const content: SiteContent = {

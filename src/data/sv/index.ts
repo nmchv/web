@@ -42,13 +42,33 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
   'online-forms': {
     title: 'Onlineformulär',
     description:
-      'En tjänst för att skapa onlineformulär och samla in svar, med liknande användningsområde som Google Forms. Under utveckling.',
+      'En tjänst för att skapa onlineformulär och samla in svar, med liknande användningsområde som Google Forms.',
     category: 'Produktivitet / Productivity',
   },
   'exam-trainer': {
     title: 'Träningsverktyg för examensförberedelser',
     description:
-      'Ett onlineverktyg för att förbereda sig inför prov genom övningsuppgifter och repetition av ämnen. Under utveckling.',
+      'Ett onlineverktyg för att förbereda sig inför prov genom övningsuppgifter och repetition av ämnen.',
+    category: 'Utbildning / Education',
+  },
+  terra_incognita: {
+    title: 'Utbildningsspelet TERRA Incognita',
+    description: 'Utforska en ny värld och använd skolgeografi i ett webbläsarbaserat utbildningsspel.',
+    category: 'Geografi / Geography',
+  },
+  appointment: {
+    title: 'Boka lektion',
+    description: 'Välj ämne, se schemat och boka en lektion på en och samma plattform.',
+    category: 'Utbildning / Education',
+  },
+  avatar: {
+    title: 'NMCHV-avatar',
+    description: 'Anpassa den personliga avatar som används i NMCHV-ekosystemets tjänster.',
+    category: 'Profil / Profile',
+  },
+  tutor: {
+    title: 'Handledningsyta',
+    description: 'Lärvägar, uppgifter, mål och återkoppling för elever och lärare.',
     category: 'Utbildning / Education',
   },
 };

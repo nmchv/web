@@ -1,6 +1,6 @@
 // Типы контента. Все тексты лежат в src/data/<язык>/, компоненты их только выводят.
 export type ProjectStatus = 'live' | 'in-progress';
-export type ProjectArt = 'diary' | 'geo' | 'notes' | 'test' | 'graph' | 'world-map' | 'forms' | 'exam';
+export type ProjectArt = 'diary' | 'geo' | 'notes' | 'test' | 'graph' | 'world-map' | 'forms' | 'exam' | 'appointment' | 'avatar' | 'tutor';
 
 export interface Project {
   id: string;

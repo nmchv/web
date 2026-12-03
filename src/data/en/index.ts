@@ -51,6 +51,26 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
       'An online tool for exam preparation through practice questions and topic review.',
     category: 'Education',
   },
+  terra_incognita: {
+    title: 'TERRA Incognita educational game',
+    description: 'Explore a new world and apply school geography through browser-based learning.',
+    category: 'Geography',
+  },
+  appointment: {
+    title: 'Lesson booking',
+    description: 'Choose a subject, view the schedule, and book a lesson on one platform.',
+    category: 'Education',
+  },
+  avatar: {
+    title: 'NMCHV Avatar',
+    description: 'Customize the personal avatar used across the NMCHV ecosystem.',
+    category: 'Profile',
+  },
+  tutor: {
+    title: 'Tutor workspace',
+    description: 'Learning routes, assignments, goals, and feedback for students and teachers.',
+    category: 'Education',
+  },
 };
 
 export const content: SiteContent = {

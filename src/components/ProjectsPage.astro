@@ -31,9 +31,9 @@ const { ui, projects } = content;
             const positions = [
               { x: 72, y: 49 }, { x: 192, y: 22 }, { x: 337, y: 61 }, { x: 116, y: 128 },
               { x: 278, y: 124 }, { x: 48, y: 210 }, { x: 208, y: 198 }, { x: 354, y: 196 },
-              { x: 280, y: 225 },
+              { x: 280, y: 225 }, { x: 34, y: 126 }, { x: 132, y: 230 }, { x: 389, y: 129 },
             ];
-            const { x, y } = positions[index];
+            const { x, y } = positions[index % positions.length];
             return (
               <a
                 class="project-map-node"

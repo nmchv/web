@@ -44,6 +44,26 @@ const projectTranslations: Record<string, Pick<Project, 'title' | 'description' 
     description: '問題演習とテーマの復習を通じて試験準備を支援するオンラインツールです。',
     category: '教育 / Education',
   },
+  terra_incognita: {
+    title: '学習ゲーム TERRA Incognita',
+    description: 'ブラウザーで新しい世界を探索し、学校で学ぶ地理の知識を活用するゲームです。',
+    category: '地理 / Geography',
+  },
+  appointment: {
+    title: 'レッスン予約',
+    description: '科目を選び、スケジュールを確認して、1つのプラットフォームからレッスンを予約できます。',
+    category: '教育 / Education',
+  },
+  avatar: {
+    title: 'NMCHV アバター',
+    description: 'NMCHV エコシステムの各サービスで使う自分のアバターを設定できます。',
+    category: 'プロフィール / Profile',
+  },
+  tutor: {
+    title: '学習サポート',
+    description: '生徒と教師のための学習計画、課題、目標、フィードバックを管理します。',
+    category: '教育 / Education',
+  },
 };
 
 export const content: SiteContent = {
